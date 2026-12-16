@@ -1,0 +1,57 @@
+name: iOS self-signing Release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, e.g. v1.0.0 or v1.0.1-beta.1'
+        required: true
+        default: v1.0.0
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: ios-release-${{ inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test standard App and Widget
+        run: bash scripts/verify_on_macos.sh
+      - name: Test local-only self-signing variant
+        run: bash scripts/verify_on_macos.sh --sideload
+      - name: Archive arm64 Release and validate IPA
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: bash scripts/build_ipa.sh
+      - name: Save release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: dist/
+          if-no-files-found: error
+      - name: Save Xcode test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-test-results
+          path: build/*.xcresult
+          if-no-files-found: ignore
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-assets
+          path: dist
+      - name: Publish verified files to GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python3 scripts/publish_release.py

@@ -2,6 +2,15 @@ import SwiftUI
 import SwiftData
 
 struct SharingSettingsView: View {
+    var body: some View {
+        Group {
+            if BuildCapabilities.cloudKit { CloudSharingSettingsView() }
+            else { ContentUnavailableView("当前安装包使用本机日历", systemImage: "icloud.slash", description: Text("iCloud 共享需要配置开发者账户与云容器。你可以使用 ICS 文件分享日程，或导出 JSON 备份。")) }
+        }.navigationTitle("共享日历").navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct CloudSharingSettingsView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \CalendarFolder.createdAt) private var calendars: [CalendarFolder]
     @Query private var events: [CalendarEvent]

@@ -196,7 +196,7 @@ import SwiftData
 enum AppSchema {
     static var schema: Schema { Schema([CalendarFolder.self, CalendarEvent.self, TaskList.self, TodoItem.self, Habit.self, HabitEntry.self, Goal.self, Milestone.self, FocusSession.self, ImportantDate.self, AppNotice.self]) }
     @MainActor static func makeContainer() throws -> ModelContainer {
-        let configuration = ModelConfiguration("ShixuCalendar", schema: schema, cloudKitDatabase: AppSettings.shared.cloudEnabled ? .private("iCloud.com.shixu.calendar") : .none)
+        let configuration = ModelConfiguration("ShixuCalendar", schema: schema, cloudKitDatabase: BuildCapabilities.cloudKit && AppSettings.shared.cloudEnabled ? .private("iCloud.com.shixu.calendar") : .none)
         return try ModelContainer(for: schema, configurations: configuration)
     }
 }

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import argparse
+import plistlib
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
@@ -100,7 +102,17 @@ def scheme(target_id: str, widget_id: str, test_id: str) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--sideload', action='store_true', help='Local-only app without CloudKit, App Groups or embedded extensions')
+    args = parser.parse_args()
     OBJECTS.clear()
+    app_info = 'Config/App-Info.plist'
+    if args.sideload:
+        info = plistlib.loads((ROOT / app_info).read_bytes())
+        info['CKSharingSupported'] = False
+        (ROOT / 'build').mkdir(exist_ok=True)
+        app_info = 'build/Sideload-Info.plist'
+        (ROOT / app_info).write_bytes(plistlib.dumps(info))
     app_files = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "ShixuCalendar").rglob("*.swift"))
     widget_files = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "ShixuWidgets").rglob("*.swift"))
     shared = [p for p in app_files if p.startswith("ShixuCalendar/Shared/")]
@@ -139,7 +151,8 @@ def main() -> None:
     common = {"CODE_SIGN_STYLE": quote("Automatic"), "DEVELOPMENT_TEAM": quote(""), "CURRENT_PROJECT_VERSION": "1", "MARKETING_VERSION": "1.0.0", "SWIFT_VERSION": "5.0", "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "SDKROOT": quote("iphoneos"), "SUPPORTED_PLATFORMS": quote("iphoneos iphonesimulator"), "TARGETED_DEVICE_FAMILY": quote("1,2"), "SUPPORTS_MACCATALYST": "NO", "SWIFT_EMIT_LOC_STRINGS": "YES", "ENABLE_USER_SCRIPT_SANDBOXING": "YES"}
     project_settings = {"ALWAYS_SEARCH_USER_PATHS": "NO", "CLANG_ENABLE_MODULES": "YES", "CLANG_ENABLE_OBJC_ARC": "YES", "CLANG_WARN_DOCUMENTATION_COMMENTS": "YES", "GCC_C_LANGUAGE_STANDARD": quote("gnu17"), "ENABLE_STRICT_OBJC_MSGSEND": "YES", "SWIFT_STRICT_CONCURRENCY": quote("targeted"), "CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER": "YES", "VALIDATE_PRODUCT": "YES", "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "SDKROOT": quote("iphoneos")}
     project_config = config_list("project", project_settings)
-    app_config = config_list("app", {**common, "PRODUCT_BUNDLE_IDENTIFIER": quote("com.shixu.calendar"), "PRODUCT_NAME": quote("$(TARGET_NAME)"), "INFOPLIST_FILE": quote("Config/App-Info.plist"), "GENERATE_INFOPLIST_FILE": "NO", "CODE_SIGN_ENTITLEMENTS": quote("Config/ShixuCalendar.entitlements"), "ASSETCATALOG_COMPILER_APPICON_NAME": quote("AppIcon"), "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": quote("AccentColor"), "LD_RUNPATH_SEARCH_PATHS": quote("$(inherited) @executable_path/Frameworks")})
+    sideload_settings = {"SWIFT_ACTIVE_COMPILATION_CONDITIONS": quote("$(inherited) SHIXU_SIDELOAD")} if args.sideload else {}
+    app_config = config_list("app", {**common, **sideload_settings, "PRODUCT_BUNDLE_IDENTIFIER": quote("com.shixu.calendar"), "PRODUCT_NAME": quote("$(TARGET_NAME)"), "INFOPLIST_FILE": quote(app_info), "GENERATE_INFOPLIST_FILE": "NO", "CODE_SIGN_ENTITLEMENTS": quote("Config/Sideload.entitlements" if args.sideload else "Config/ShixuCalendar.entitlements"), "ASSETCATALOG_COMPILER_APPICON_NAME": quote("AppIcon"), "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": quote("AccentColor"), "LD_RUNPATH_SEARCH_PATHS": quote("$(inherited) @executable_path/Frameworks")})
     widget_config = config_list("widget", {**common, "PRODUCT_BUNDLE_IDENTIFIER": quote("com.shixu.calendar.widgets"), "PRODUCT_NAME": quote("$(TARGET_NAME)"), "INFOPLIST_FILE": quote("Config/Widget-Info.plist"), "GENERATE_INFOPLIST_FILE": "NO", "CODE_SIGN_ENTITLEMENTS": quote("Config/ShixuWidgets.entitlements"), "APPLICATION_EXTENSION_API_ONLY": "YES", "SKIP_INSTALL": "YES", "LD_RUNPATH_SEARCH_PATHS": quote("$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks")})
     test_config = config_list("tests", {**common, "PRODUCT_BUNDLE_IDENTIFIER": quote("com.shixu.calendar.tests"), "PRODUCT_NAME": quote("$(TARGET_NAME)"), "GENERATE_INFOPLIST_FILE": "YES", "BUNDLE_LOADER": quote("$(TEST_HOST)"), "TEST_HOST": quote("$(BUILT_PRODUCTS_DIR)/ShixuCalendar.app/ShixuCalendar"), "LD_RUNPATH_SEARCH_PATHS": quote("$(inherited) @executable_path/Frameworks @loader_path/Frameworks")})
     project_id = ident("project"); app_id = ident("target:app"); widget_id = ident("target:widget"); test_id = ident("target:tests")
@@ -147,9 +160,13 @@ def main() -> None:
     test_proxy = add("proxy:app", "PBXContainerItemProxy", containerPortal=project_id, proxyType="1", remoteGlobalIDString=app_id, remoteInfo=quote("ShixuCalendar"))
     widget_dependency = add("dependency:widget", "PBXTargetDependency", target=widget_id, targetProxy=widget_proxy)
     test_dependency = add("dependency:app", "PBXTargetDependency", target=app_id, targetProxy=test_proxy)
-    for name, key, config, phases, dependencies, product_type in [("ShixuCalendar", "app", app_config, [app_sources, frameworks["app"], app_resources, embed_phase], [widget_dependency], "com.apple.product-type.application"), ("ShixuWidgets", "widget", widget_config, [widget_sources, frameworks["widget"], widget_resources], [], "com.apple.product-type.app-extension"), ("ShixuCalendarTests", "tests", test_config, [test_sources, frameworks["tests"], test_resources], [test_dependency], "com.apple.product-type.bundle.unit-test")]:
+    app_phases = [app_sources, frameworks["app"], app_resources] + ([] if args.sideload else [embed_phase])
+    app_dependencies = [] if args.sideload else [widget_dependency]
+    for name, key, config, phases, dependencies, product_type in [("ShixuCalendar", "app", app_config, app_phases, app_dependencies, "com.apple.product-type.application"), ("ShixuWidgets", "widget", widget_config, [widget_sources, frameworks["widget"], widget_resources], [], "com.apple.product-type.app-extension"), ("ShixuCalendarTests", "tests", test_config, [test_sources, frameworks["tests"], test_resources], [test_dependency], "com.apple.product-type.bundle.unit-test")]:
         add("target:" + key, "PBXNativeTarget", buildConfigurationList=config, buildPhases=array(phases), buildRules=array([]), dependencies=array(dependencies), name=quote(name), productName=quote(name), productReference=products[name], productType=quote(product_type))
     target_attributes = "{" + app_id + " = {CreatedOnToolsVersion = 16.0; SystemCapabilities = {com.apple.ApplicationGroups.iOS = {enabled = 1; }; com.apple.iCloud = {enabled = 1; }; }; }; " + widget_id + " = {CreatedOnToolsVersion = 16.0; SystemCapabilities = {com.apple.ApplicationGroups.iOS = {enabled = 1; }; }; }; " + test_id + " = {CreatedOnToolsVersion = 16.0; TestTargetID = " + app_id + "; }; }"
+    if args.sideload:
+        target_attributes = "{" + app_id + " = {CreatedOnToolsVersion = 16.0; }; " + widget_id + " = {CreatedOnToolsVersion = 16.0; }; " + test_id + " = {CreatedOnToolsVersion = 16.0; TestTargetID = " + app_id + "; }; }"
     add("project", "PBXProject", attributes="{BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1600; TargetAttributes = " + target_attributes + "; }", buildConfigurationList=project_config, compatibilityVersion=quote("Xcode 14.0"), developmentRegion=quote("zh-Hans"), hasScannedForEncodings="0", knownRegions=array([quote("zh-Hans"), quote("en"), quote("Base")]), mainGroup=main_group, productRefGroup=product_group, projectDirPath=quote(""), projectRoot=quote(""), targets=array([app_id, widget_id, test_id]))
     content = "// !$*UTF8*$!\n{\n\tarchiveVersion = 1;\n\tclasses = {};\n\tobjectVersion = 56;\n\tobjects = {\n" + "".join("\t" + key + " = " + body + ";\n" for key, body in sorted(OBJECTS.items())) + "\t};\n\trootObject = " + project_id + ";\n}\n"
     # Every object reference must resolve, including dependency/target forward refs.
@@ -161,6 +178,8 @@ def main() -> None:
     write_xml(PROJECT / "project.xcworkspace/contents.xcworkspacedata", workspace)
     scheme(app_id, widget_id, test_id)
     print(f"Generated {PROJECT.name}: {len(app_files)} app, {len(widget_files)} widget, {len(test_files)} test source files; {len(OBJECTS)} verified objects.")
+    if args.sideload:
+        print('Sideload variant: local storage, empty app entitlements, no Widget dependency or embedding.')
     if not resources:
         print("Resources not present yet; rerun after creating Assets.xcassets and PrivacyInfo.xcprivacy.")
 

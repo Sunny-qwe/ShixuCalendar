@@ -4,8 +4,9 @@ import WidgetKit
 
 enum WidgetBridge {
     static let appGroup = "group.com.shixu.calendar"
-    static let suite = UserDefaults(suiteName: appGroup)
+    static let suite = BuildCapabilities.widgets ? UserDefaults(suiteName: appGroup) : nil
     @MainActor static func update(context: ModelContext) {
+        guard BuildCapabilities.widgets else { return }
         let calendar = AppSettings.shared.calendar
         let now = Date(); let start = calendar.startOfDay(for: now)
         guard let nextDay = calendar.date(byAdding: .day, value: 1, to: start) else { return }

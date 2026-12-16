@@ -2,6 +2,7 @@
 """Structural validation only; iOS compilation must run in Xcode on macOS."""
 from __future__ import annotations
 import json
+import argparse
 from pathlib import Path
 import plistlib
 import re
@@ -43,6 +44,9 @@ class OpenStepParser:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--sideload', action='store_true')
+    args = parser.parse_args()
     path = ROOT / 'ShixuCalendar.xcodeproj/project.pbxproj'
     parser = OpenStepParser(path.read_text(encoding='utf-8'))
     project = parser.value()
@@ -75,10 +79,20 @@ def main() -> None:
                     if key == 'INFOPLIST_FILE':
                         for required in ('CFBundleName', 'CFBundleIdentifier', 'CFBundleExecutable', 'CFBundlePackageType', 'CFBundleShortVersionString', 'CFBundleVersion'):
                             assert isinstance(configuration.get(required), str) and configuration[required].strip(), f'Missing or empty {required}: {settings[key]}'
-    embed = next(objects[i] for i in targets['ShixuCalendar']['buildPhases'] if objects[i]['isa'] == 'PBXCopyFilesBuildPhase')
-    assert embed['dstSubfolderSpec'] == '13' and len(embed['files']) == 1
-    embedded = objects[objects[embed['files'][0]]['fileRef']]
-    assert embedded['path'] == 'ShixuWidgets.appex'
+    embeds = [objects[i] for i in targets['ShixuCalendar']['buildPhases'] if objects[i]['isa'] == 'PBXCopyFilesBuildPhase']
+    if args.sideload:
+        assert not embeds and not targets['ShixuCalendar']['dependencies'], 'Sideload must not embed or build Widget extensions'
+        for config_id in objects[targets['ShixuCalendar']['buildConfigurationList']]['buildConfigurations']:
+            settings = objects[config_id]['buildSettings']
+            assert 'SHIXU_SIDELOAD' in settings['SWIFT_ACTIVE_COMPILATION_CONDITIONS']
+            assert plistlib.loads((ROOT / settings['CODE_SIGN_ENTITLEMENTS']).read_bytes()) == {}
+            assert plistlib.loads((ROOT / settings['INFOPLIST_FILE']).read_bytes()).get('CKSharingSupported') is False
+    else:
+        assert len(embeds) == 1
+        embed = embeds[0]
+        assert embed['dstSubfolderSpec'] == '13' and len(embed['files']) == 1
+        embedded = objects[objects[embed['files'][0]]['fileRef']]
+        assert embedded['path'] == 'ShixuWidgets.appex'
     scheme = ET.parse(ROOT / 'ShixuCalendar.xcodeproj/xcshareddata/xcschemes/ShixuCalendar.xcscheme')
     for reference in scheme.iter('BuildableReference'):
         assert reference.attrib['BlueprintIdentifier'] in objects

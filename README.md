@@ -2,7 +2,13 @@
 
 根据用户提供的需求文档和拼版原型实现，使用 SwiftUI、SwiftData、UserNotifications、EventKit、MapKit、CloudKit 与 WidgetKit。最低 iOS 17；包含 App、小组件扩展和 XCTest 三个 target，没有第三方运行时依赖。
 
-**交付状态：原生源码和 Xcode 工程已提供。当前 Windows 环境未执行 Apple SDK 编译、XCTest、模拟器或真机测试，不能据此认定已可安装、所有功能验收通过或 UI 达到逐像素一致。** 具体覆盖与剩余差距见 [功能清单](docs/FEATURES.md)。
+**验证状态：标准 App / Widget 已通过 GitHub macOS 上的 Xcode 构建及 64 项 XCTest（0 失败）。** [成功记录](https://github.com/Sunny-qwe/ShixuCalendar/actions/runs/49753436451)。自签发行包由独立 Release 工作流再次验证后发布；真机安装、系统服务和逐像素 UI 仍需验收。具体覆盖与剩余差距见 [功能清单](docs/FEATURES.md)。
+
+## 下载与自签安装
+
+在 [GitHub Releases](https://github.com/Sunny-qwe/ShixuCalendar/releases) 下载 `ShixuCalendar-版本-Sideload-unsigned.ipa`，使用自己的 Apple 账户或证书重新签名后安装到 iOS 17+ 设备。此 IPA 是 arm64 真机 Release 构建，不能直接点击安装。具体步骤见 [自签安装说明](docs/SIDELOAD.md)。
+
+自签包使用本机数据，未包含 iCloud 同步、CloudKit 共享和桌面小组件；源码中的标准配置保留这些能力，需自行配置开发者权限。发布附件包含源码、校验和与构建信息，没有任何人的签名证书。
 
 ## 在 Mac 打开
 
@@ -11,7 +17,7 @@
 3. 先运行 `bash scripts/verify_on_macos.sh`，进行 App/Widget 构建和单元测试；也可在 Xcode 使用 Command-R / Command-U。
 4. 首次启动写入可删除的示例日程、任务与习惯，时间按首次启动当天生成。天气、通知、通讯录、日历、麦克风与 iCloud 均有主动开启入口。
 
-Windows 不能使用 Xcode 打开和构建此原生工程。目录不包含签名 IPA 或 TestFlight 发布。
+Windows 不能使用 Xcode 打开和构建此原生工程；可以下载发行包后在本机完成自签。未配置 TestFlight 发布。
 
 ## 页面入口
 

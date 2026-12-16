@@ -32,6 +32,7 @@ struct DataManagementView: View {
     var body: some View {
         Form {
             Section("iCloud 同步") {
+                if BuildCapabilities.cloudKit {
                 HStack { Text("iCloud 账户"); Spacer(); Text(cloudAccount).foregroundStyle(Palette.muted) }
                 Toggle("启用个人 iCloud 同步", isOn: $settings.cloudEnabled)
                 Text("开启后重启 App 生效，SwiftData 会在系统允许时自动同步到同一 Apple 账户的设备。首次配置需 Apple Developer 权限和正确的 CloudKit 容器。离线变更保存在本机，联网后由系统同步。").font(.footnote).foregroundStyle(.secondary)
@@ -39,6 +40,10 @@ struct DataManagementView: View {
                 Button("重新检查账户") { Task { await checkCloud() } }
                 Text("系统不提供逐条同步进度。可在另一台设备检查是否收到数据，遇到版本冲突可先导出双方备份。").font(.caption).foregroundStyle(.secondary)
                 Text("文件附件保存在本机，iCloud 仅同步附件引用。迁移附件请使用完整 JSON 备份；接收共享日历也不会下载附件。").font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Label("当前安装包使用本机存储", systemImage: "internaldrive")
+                    Text("可导出完整 JSON 备份或 ICS 日历迁移数据。iCloud 同步与共享需要配置开发者账户与云容器。").font(.footnote).foregroundStyle(.secondary)
+                }
             }
             Section("导出与备份") {
                 Button { exportJSON() } label: { Label("完整 JSON 备份", systemImage: "externaldrive.badge.checkmark") }
@@ -52,7 +57,10 @@ struct DataManagementView: View {
                 Text(restoreReplace ? "替换前会再次确认；建议先备份当前数据。" : "默认按稳定 ID 合并，已存在的数据保留。ICS 支持标准重复规则。").font(.caption).foregroundStyle(.secondary)
                 NavigationLink { SystemCalendarImportView() } label: { Label("导入系统日历", systemImage: "calendar.badge.plus") }
             }
-            Section("桌面数据") { Button("刷新小组件") { WidgetBridge.update(context: context); message = "已提交小组件刷新" }; NavigationLink("共享日历") { SharingSettingsView() } }
+            Section("桌面数据") {
+                if BuildCapabilities.widgets { Button("刷新小组件") { WidgetBridge.update(context: context); message = "已提交小组件刷新" } }
+                NavigationLink("共享日历") { SharingSettingsView() }
+            }
             if busy { Section { ProgressView("正在处理数据…") } }
             if let message { Section { Label(message, systemImage: "checkmark.circle").foregroundStyle(Palette.green) } }
             if let errorMessage { Section { ErrorBanner(message: errorMessage) } }
@@ -72,7 +80,7 @@ struct DataManagementView: View {
     private func exportICS() { let text = ICSService.export(events: events.filter { $0.deletedAt == nil }); document = CalendarExportDocument(data: Data(text.utf8)); documentType = UTType(filenameExtension: "ics") ?? .plainText; filename = "时序Calendar_日历.ics"; exporting = true }
     private func exportCSV() { do { document = CalendarExportDocument(data: Data(("\u{FEFF}" + (try DataBackup.csvTasks(context: context))).utf8)); documentType = .commaSeparatedText; filename = "时序Calendar_待办.csv"; exporting = true } catch { errorMessage = error.localizedDescription } }
     private func restore() { guard let data = restoreData else { return }; busy = true; do { let count = try DataBackup.restore(data: data, into: context, replace: restoreReplace); message = "已恢复 \(count) 条记录"; errorMessage = nil; Task { await NotificationService.shared.reschedule(context: context) } } catch { context.rollback(); errorMessage = error.localizedDescription }; restoreData = nil; busy = false }
-    private func checkCloud() async { do { switch try await CKContainer(identifier: "iCloud.com.shixu.calendar").accountStatus() { case .available: cloudAccount = "已登录"; case .noAccount: cloudAccount = "未登录"; case .restricted: cloudAccount = "访问受限"; case .couldNotDetermine: cloudAccount = "无法确定"; case .temporarilyUnavailable: cloudAccount = "暂不可用"; @unknown default: cloudAccount = "未知" } } catch { cloudAccount = "服务不可用"; errorMessage = error.localizedDescription } }
+    private func checkCloud() async { guard BuildCapabilities.cloudKit else { return }; do { switch try await CKContainer(identifier: "iCloud.com.shixu.calendar").accountStatus() { case .available: cloudAccount = "已登录"; case .noAccount: cloudAccount = "未登录"; case .restricted: cloudAccount = "访问受限"; case .couldNotDetermine: cloudAccount = "无法确定"; case .temporarilyUnavailable: cloudAccount = "暂不可用"; @unknown default: cloudAccount = "未知" } } catch { cloudAccount = "服务不可用"; errorMessage = error.localizedDescription } }
 }
 
 struct SystemCalendarImportView: View {

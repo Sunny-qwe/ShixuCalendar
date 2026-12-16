@@ -5,7 +5,7 @@ if ! command -v xcodebuild >/dev/null 2>&1; then
   echo '需要 macOS 和完整 Xcode。请先在 Xcode > Settings > Locations 选择 Command Line Tools。' >&2
   exit 1
 fi
-python3 scripts/generate_project.py
+python3 scripts/generate_project.py "$@"
 xcodebuild -list -project ShixuCalendar.xcodeproj
 CALENDAR_DEVICE_ID="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); devices=[d for runtime,values in data["devices"].items() if "iOS" in runtime for d in values if d.get("isAvailable") and "iPhone" in d["name"]]; print(next((d["udid"] for d in devices if d["state"]=="Booted"), devices[0]["udid"] if devices else ""))')"
 if [ -z "$CALENDAR_DEVICE_ID" ]; then

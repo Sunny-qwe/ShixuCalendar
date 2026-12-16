@@ -100,6 +100,15 @@ struct PrivacySettingsView: View {
 }
 
 struct WidgetHelpView: View {
+    var body: some View {
+        Group {
+            if BuildCapabilities.widgets { EnabledWidgetHelpView() }
+            else { ContentUnavailableView("此安装包未包含小组件", systemImage: "square.grid.2x2", description: Text("小组件需要额外签名和共享容器配置。日历、待办与倒计时仍可在 App 内使用。")) }
+        }.navigationTitle("桌面小组件").navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct EnabledWidgetHelpView: View {
     @Environment(\.modelContext) private var context
     @State private var refreshed = false
     var body: some View {

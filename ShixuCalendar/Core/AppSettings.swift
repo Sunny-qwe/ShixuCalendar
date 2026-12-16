@@ -50,7 +50,7 @@ import Combine
         focusMinutes = d.object(forKey: "focusMinutes") as? Int ?? 25
         breakMinutes = d.object(forKey: "breakMinutes") as? Int ?? 5
         longBreakMinutes = d.object(forKey: "longBreakMinutes") as? Int ?? 15
-        cloudEnabled = d.bool(forKey: "cloudEnabled")
+        cloudEnabled = BuildCapabilities.cloudKit && d.bool(forKey: "cloudEnabled")
         displayName = d.string(forKey: "displayName") ?? "阳光下的猫"
         dailySummary = d.bool(forKey: "dailySummary")
         quietHours = d.bool(forKey: "quietHours")

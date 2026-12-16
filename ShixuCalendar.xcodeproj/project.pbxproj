@@ -91,6 +91,10 @@
 		isa = PBXBuildFile;
 		fileRef = 2B9DDA38B96E356B5CBB9AC4;
 	};
+	1C44CB5AC5577A5C863816C9 = {
+		isa = PBXBuildFile;
+		fileRef = D567ECC97129C00441A64804;
+	};
 	1E72ECF69759AE172201D8C7 = {
 		isa = PBXNativeTarget;
 		buildConfigurationList = 44AC9870381BF704C4804D93;
@@ -120,6 +124,7 @@
 			284250D6345660448B298C8F,
 			6B1F3CD45B79D6234FE5FB07,
 			9302EC54507A112E1C35B900,
+			ABB1C9F9217EEB794E284D0F,
 			A768A605A785439B8942EBC9,
 		);
 		name = "Config";
@@ -648,6 +653,7 @@
 		children = (
 			65500B665082281457524596,
 			D40D659515FC2B8D7624EB41,
+			D567ECC97129C00441A64804,
 			CFB63E31CFC407C8DFB80454,
 			25CF4409F17097DC91A6A597,
 			290E6F22FEAA8085A3A847B9,
@@ -712,6 +718,7 @@
 		files = (
 			6B56823850D16C2F2011E2AE,
 			70A71B92C06D8699E4D4EF64,
+			1C44CB5AC5577A5C863816C9,
 			CA38869999942691BE9D292B,
 			3FF88CE64F8F0DB76BEC1413,
 			C8D5D1FDDD9EFBF5DD5639A9,
@@ -777,6 +784,12 @@
 		isa = PBXFileReference;
 		lastKnownFileType = text.plist.xml;
 		path = "Config/Widget-Info.plist";
+		sourceTree = "SOURCE_ROOT";
+	};
+	ABB1C9F9217EEB794E284D0F = {
+		isa = PBXFileReference;
+		lastKnownFileType = text.plist.entitlements;
+		path = "Config/Sideload.entitlements";
 		sourceTree = "SOURCE_ROOT";
 	};
 	AC0B17F05A2C5E46BEFC6F03 = {
@@ -986,6 +999,12 @@
 		isa = PBXFileReference;
 		lastKnownFileType = sourcecode.swift;
 		path = "ShixuCalendar/Core/AttachmentEditor.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	D567ECC97129C00441A64804 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Core/BuildCapabilities.swift";
 		sourceTree = "SOURCE_ROOT";
 	};
 	D8938F7B7B7B11ADA586C16F = {

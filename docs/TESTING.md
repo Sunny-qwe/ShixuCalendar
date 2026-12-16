@@ -2,20 +2,21 @@
 
 ## 当前实际执行
 
-当前 Windows 没有 Swift/Xcode/iOS SDK。已执行工程生成、Swift tree-sitter 语法分析、plist 解析、资源和源文件引用检查。它们不能验证 Apple SDK 类型、SwiftUI 编译或运行结果。
+本机 Windows 负责工程生成、Swift tree-sitter 语法分析、plist 解析、资源和源文件引用检查。Apple SDK 编译与 XCTest 通过 GitHub macOS runner 执行。
 
-XCTest 源码已编写，尚未执行。当前不代表编译成功、真机可运行或像素级验收通过。
+2026 年 12 月 16 日，标准工程在 Xcode 16.4 / iPhone 16 Pro / iOS 18.5 模拟器中构建和执行 64 项测试，0 失败。记录：[Actions #4](https://github.com/Sunny-qwe/ShixuCalendar/actions/runs/49753436451)，提交 `ba3b90e923b545ee35c307315119d616c150ce7d`。之前崩溃的 ICS 导入和后续数据库测试均通过。
 
-2026 年 12 月 16 日的最终静态检查记录：
+验证记录与后续发行包检查：
 
 | 检查 | 实际结果 |
 | --- | --- |
-| Xcode 工程生成 | 46 个 App、2 个 Widget、6 个测试源文件成员；共享结构体属于两个 target |
-| PBX 引用与 target 配置 | 155 个对象、plist、扩展嵌入、scheme 检查通过 |
-| Swift 语法树、资源与源文件覆盖 | 53 个实际 Swift 文件，0 个问题 |
-| XCTest | 64 个测试函数已编写，未执行 |
-| Apple SDK 类型检查与构建 | 未执行；当前无 Swift/Xcode/iOS SDK |
-| 模拟器、真机、像素比对、双设备同步 | 未执行 |
+| Xcode 工程生成 | 标准 / Sideload 两种配置；App、Widget、测试源文件引用由脚本生成 |
+| PBX 引用与 target 配置 | plist、scheme、标准版扩展嵌入校验；自签版空权限、无扩展依赖校验 |
+| Swift 语法树、资源与源文件覆盖 | 本机可重新运行，不能替代 Xcode 编译 |
+| 标准 App / Widget 和 XCTest | Actions #4 构建通过；64 项测试通过，0 失败 |
+| 自签发行包 | Release 工作流重新执行标准与 Sideload 测试，再以 iphoneos / arm64 / Release 归档；以对应发行包工作流为准 |
+| IPA 结构 | 发布前校验 iPhoneOS、arm64、无 PlugIns、无外部 profile、Payload 结构、CRC 与 SHA-256 |
+| 真机安装、像素比对、双设备同步 | 未执行，仍需人工验收 |
 
 Windows 静态检查：
 
@@ -30,7 +31,9 @@ Windows 静态检查：
 
     bash scripts/verify_on_macos.sh
 
-脚本生成工程、选择可用模拟器、编译 App/Widget 并执行 XCTest。结果保存在 build 目录的 xcresult 文件。也可在 Xcode 选 ShixuCalendar scheme 后 Command-U。CI 工作流已提供配置，未在远端运行。
+脚本生成工程、选择可用模拟器、编译 App/Widget 并执行 XCTest。结果保存在 build 目录的 xcresult 文件。也可在 Xcode 选 ShixuCalendar scheme 后 Command-U。常规 CI 对 push / PR 自动运行。
+
+自签配置测试：`bash scripts/verify_on_macos.sh --sideload`。真机 IPA 归档：`RELEASE_TAG=v1.0.0 bash scripts/build_ipa.sh`。Release 工作流按顺序运行两种配置的测试和真机归档，所有步骤成功才发布；构建信息与测试工作流链接附在 Release 中。模拟器测试和未签名归档不证明已完成真机重签、安装或运行。
 
 ## 自动化测试范围
 

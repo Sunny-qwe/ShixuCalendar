@@ -68,6 +68,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         return true
     }
     func application(_ application: UIApplication, userDidAcceptCloudKitShareWith cloudKitShareMetadata: CKShare.Metadata) {
+        guard BuildCapabilities.cloudKit else { return }
         Task { await SharingService.shared.accept(metadata: cloudKitShareMetadata) }
     }
 }

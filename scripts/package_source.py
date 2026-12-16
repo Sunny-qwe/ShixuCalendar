@@ -6,7 +6,7 @@ import json
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-EXCLUDE = {'.git', '.DS_Store', '__pycache__', '.pytest_cache', 'vendor', 'build', 'dist', 'DerivedData', 'xcuserdata'}
+EXCLUDE = {'.git', '.DS_Store', '__pycache__', '.pytest_cache', 'vendor', 'build', 'dist', 'DerivedData', 'xcuserdata', 'output', 'report_work'}
 
 
 def main():
