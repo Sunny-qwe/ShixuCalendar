@@ -70,6 +70,11 @@ def main() -> None:
     assert sources('ShixuWidgets') == expected_widget, 'Widget source membership is stale'
     assert sources('ShixuCalendarTests') == expected_tests, 'Test source membership is stale'
     assert sources('ShixuCalendarUITests') == expected_ui_tests, 'UI test source membership is stale'
+    resource_phase = next(objects[i] for i in targets['ShixuCalendar']['buildPhases'] if objects[i]['isa'] == 'PBXResourcesBuildPhase')
+    resource_paths = {objects[objects[i]['fileRef']]['path'] for i in resource_phase['files']}
+    for holiday_file in (ROOT / 'ShixuCalendar/Resources/Holidays').glob('*'):
+        if holiday_file.is_file():
+            assert holiday_file.relative_to(ROOT).as_posix() in resource_paths, 'Holiday data missing from app bundle: ' + holiday_file.name
     assert targets['ShixuCalendarUITests']['productType'] == 'com.apple.product-type.bundle.ui-testing'
     for config_id in objects[targets['ShixuCalendarUITests']['buildConfigurationList']]['buildConfigurations']:
         assert objects[config_id]['buildSettings']['TEST_TARGET_NAME'] == 'ShixuCalendar'

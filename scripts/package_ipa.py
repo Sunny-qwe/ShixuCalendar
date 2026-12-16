@@ -31,6 +31,14 @@ def main():
     assert 'arm64' in architectures.split(), architectures
     build_info = subprocess.check_output(['xcrun', 'vtool', '-show-build', str(executable)], text=True)
     assert re.search(r'platform\s+IOS\b', build_info) and 'IOSSIMULATOR' not in build_info, build_info
+    holiday_source = Path(__file__).resolve().parents[1] / 'ShixuCalendar/Resources/Holidays'
+    holiday_files = sorted(p for p in holiday_source.iterdir() if p.is_file())
+    assert holiday_files, 'Holiday source data is missing'
+    for source in holiday_files:
+        bundled = app / source.name
+        assert bundled.is_file(), 'Holiday resource missing from device app: ' + source.name
+        assert hashlib.sha256(bundled.read_bytes()).digest() == hashlib.sha256(source.read_bytes()).digest(), 'Holiday resource differs from source: ' + source.name
+    holiday_catalog = json.loads((app / 'holiday-catalog.json').read_text(encoding='utf-8'))
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='shixu-ipa-') as directory:
         payload = Path(directory) / 'Payload'
@@ -48,6 +56,9 @@ def main():
         'platform': 'iPhoneOS', 'architectures': architectures, 'configuration': 'Release',
         'variant': 'Sideload (local-only)', 'signed_for_installation': False,
         'cloudkit': False, 'widgets': False, 'physical_device_install_tested': False,
+        'holiday_resources_verified': len(holiday_files),
+        'holiday_years': [holiday_catalog['startYear'], holiday_catalog['endYear']],
+        'holiday_countries': len(holiday_catalog['countries']),
         'commit': os.environ.get('GITHUB_SHA', ''),
         'xcode': subprocess.check_output(['xcodebuild', '-version'], text=True).strip(),
     }

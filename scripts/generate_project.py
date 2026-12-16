@@ -127,6 +127,8 @@ def main() -> None:
     all_source = sorted(set(app_files + widget_files + test_files + ui_test_files))
     refs = {p: reference(p, "sourcecode.swift") for p in all_source}
     resource_candidates = [("ShixuCalendar/Assets.xcassets", "folder.assetcatalog"), ("ShixuCalendar/Resources/Assets.xcassets", "folder.assetcatalog"), ("ShixuCalendar/PrivacyInfo.xcprivacy", "text.xml"), ("ShixuCalendar/Resources/PrivacyInfo.xcprivacy", "text.xml")]
+    resource_candidates += [(p.relative_to(ROOT).as_posix(), "text.json" if p.suffix == ".json" else "text")
+                            for p in sorted((ROOT / "ShixuCalendar/Resources/Holidays").glob("*")) if p.is_file()]
     resources = []
     for path, kind in resource_candidates:
         if (ROOT / path).exists():
@@ -155,7 +157,7 @@ def main() -> None:
     frameworks = {name: phase(name + ":frameworks", "PBXFrameworksBuildPhase", []) for name in ("app", "widget", "tests", "uitests")}
     embedded = build_file("app:embed", "ShixuWidgets.appex", products["ShixuWidgets"], "{ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }")
     embed_phase = phase("app:embed", "PBXCopyFilesBuildPhase", [embedded], dstPath=quote(""), dstSubfolderSpec="13", name=quote("Embed App Extensions"))
-    common = {"CODE_SIGN_STYLE": quote("Automatic"), "DEVELOPMENT_TEAM": quote(""), "CURRENT_PROJECT_VERSION": "1", "MARKETING_VERSION": "1.0.1", "SWIFT_VERSION": "5.0", "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "SDKROOT": quote("iphoneos"), "SUPPORTED_PLATFORMS": quote("iphoneos iphonesimulator"), "TARGETED_DEVICE_FAMILY": quote("1,2"), "SUPPORTS_MACCATALYST": "NO", "SWIFT_EMIT_LOC_STRINGS": "YES", "ENABLE_USER_SCRIPT_SANDBOXING": "YES"}
+    common = {"CODE_SIGN_STYLE": quote("Automatic"), "DEVELOPMENT_TEAM": quote(""), "CURRENT_PROJECT_VERSION": "1", "MARKETING_VERSION": "1.0.2", "SWIFT_VERSION": "5.0", "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "SDKROOT": quote("iphoneos"), "SUPPORTED_PLATFORMS": quote("iphoneos iphonesimulator"), "TARGETED_DEVICE_FAMILY": quote("1,2"), "SUPPORTS_MACCATALYST": "NO", "SWIFT_EMIT_LOC_STRINGS": "YES", "ENABLE_USER_SCRIPT_SANDBOXING": "YES"}
     project_settings = {"ALWAYS_SEARCH_USER_PATHS": "NO", "CLANG_ENABLE_MODULES": "YES", "CLANG_ENABLE_OBJC_ARC": "YES", "CLANG_WARN_DOCUMENTATION_COMMENTS": "YES", "GCC_C_LANGUAGE_STANDARD": quote("gnu17"), "ENABLE_STRICT_OBJC_MSGSEND": "YES", "SWIFT_STRICT_CONCURRENCY": quote("targeted"), "CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER": "YES", "VALIDATE_PRODUCT": "YES", "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "SDKROOT": quote("iphoneos")}
     project_config = config_list("project", project_settings)
     sideload_settings = {"SWIFT_ACTIVE_COMPILATION_CONDITIONS": quote("$(inherited) SHIXU_SIDELOAD")} if args.sideload else {}

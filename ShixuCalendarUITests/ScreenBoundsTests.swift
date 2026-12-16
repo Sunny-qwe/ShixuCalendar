@@ -5,6 +5,7 @@ import XCTest
         continueAfterFailure = false
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
+        app.launchArguments += ["-showLunar", "YES", "-showHolidays", "YES"]
         app.launch()
         let welcome = app.buttons["开启有序的一天"]
         if welcome.waitForExistence(timeout: 8) { welcome.tap() }
@@ -26,6 +27,9 @@ import XCTest
                 assertInsideScreen(app.buttons["calendar.nextMonth"], screen: screen, inset: 16)
                 app.buttons["calendar.nextMonth"].tap()
                 app.buttons["calendar.previousMonth"].tap()
+                let lunarDay = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "calendar.day.", "农历")).firstMatch
+                XCTAssertTrue(lunarDay.exists, "Lunar dates must appear with display defaults enabled")
+                assertInsideScreen(lunarDay, screen: screen, inset: 16)
             }
             if tab == "views" { assertInsideScreen(app.buttons["page.add"], screen: screen, inset: 16) }
             let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

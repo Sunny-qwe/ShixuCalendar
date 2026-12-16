@@ -62,7 +62,14 @@ struct CalendarPreferencesView: View {
     @Environment(\.modelContext) private var context
     var body: some View {
         Form {
-            Section("日期显示") { Toggle("周一为一周开始", isOn: $settings.weekStartsMonday); Toggle("显示农历", isOn: $settings.showLunar); Toggle("显示周数", isOn: $settings.showWeekNumbers); Toggle("24 小时制", isOn: $settings.use24Hour) }
+            Section("日期显示") {
+                Toggle("周一为一周开始", isOn: $settings.weekStartsMonday)
+                Toggle("显示农历", isOn: $settings.showLunar).accessibilityIdentifier("settings.showLunar")
+                Toggle("显示中国与世界节日", isOn: $settings.showHolidays).accessibilityIdentifier("settings.showHolidays")
+                Text("农历与节日默认开启。月历显示节日摘要，点选日期后可查看当天各国家和地区的完整列表。").font(.caption).foregroundStyle(.secondary)
+                Toggle("显示周数", isOn: $settings.showWeekNumbers)
+                Toggle("24 小时制", isOn: $settings.use24Hour)
+            }
             Section("时区") {
                 Picker("日历时区", selection: $settings.timeZoneID) { ForEach(TimeZone.knownTimeZoneIdentifiers, id: \.self) { Text($0.replacingOccurrences(of: "_", with: " ")).tag($0) } }.pickerStyle(.navigationLink)
                 Button("使用设备时区：\(TimeZone.current.identifier)") { settings.timeZoneID = TimeZone.current.identifier }

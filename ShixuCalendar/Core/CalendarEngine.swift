@@ -223,18 +223,16 @@ enum CalendarEngine {
         return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
     }
 
-    static func lunarText(for date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.calendar = Calendar(identifier: .chinese)
-        formatter.locale = Locale(identifier: "zh_CN")
-        formatter.dateFormat = "d"
-        let calendar = Calendar(identifier: .chinese)
-        let parts = calendar.dateComponents([.month, .day], from: date)
-        let festivals: [String: String] = ["1-1": "春节", "1-15": "元宵", "5-5": "端午", "7-7": "七夕", "8-15": "中秋", "9-9": "重阳", "12-8": "腊八"]
-        if parts.isLeapMonth != true, let festival = festivals["\(parts.month ?? 0)-\(parts.day ?? 0)"] { return festival }
+    static func lunarText(for date: Date, calendar: Calendar = .current, fullDate: Bool = false) -> String {
+        var lunar = Calendar(identifier: .chinese)
+        lunar.timeZone = calendar.timeZone
+        let parts = lunar.dateComponents([.month, .day, .isLeapMonth], from: date)
+        let months = ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "腊月"]
         let names = ["初一","初二","初三","初四","初五","初六","初七","初八","初九","初十","十一","十二","十三","十四","十五","十六","十七","十八","十九","二十","廿一","廿二","廿三","廿四","廿五","廿六","廿七","廿八","廿九","三十"]
-        let day = parts.day ?? 1
-        return names.indices.contains(day - 1) ? names[day - 1] : formatter.string(from: date)
+        guard let month = parts.month, let day = parts.day,
+              months.indices.contains(month - 1), names.indices.contains(day - 1) else { return "" }
+        let monthName = (parts.isLeapMonth == true ? "闰" : "") + months[month - 1]
+        return fullDate ? monthName + names[day - 1] : day == 1 ? monthName : names[day - 1]
     }
 
     static func recurrenceLabel(_ event: CalendarEvent) -> String {

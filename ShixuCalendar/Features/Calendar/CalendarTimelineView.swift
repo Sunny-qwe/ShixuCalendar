@@ -108,9 +108,19 @@ struct CalendarTimelineView: View {
                 VStack { if settings.showWeekNumbers { Text("W\(settings.calendar.component(.weekOfYear, from: nav.selectedDate))").font(.system(size: 9)) } }.frame(width: 42)
                 ForEach(days, id: \.self) { day in
                     let selected = settings.calendar.isDate(day, inSameDayAs: nav.selectedDate)
-                    Button { nav.selectedDate = day } label: { VStack(spacing: 3) { Text(settings.calendarText(day, format: "EEEEE")).font(.system(size: 10)); Text(settings.calendarText(day, format: "d")).font(.system(size: 13, weight: .semibold)).foregroundStyle(selected ? .white : .primary).frame(width: 25, height: 25).background(selected ? settings.accent : .clear, in: Circle()) }.frame(maxWidth: .infinity).padding(.bottom, 8).foregroundStyle(Palette.muted) }.buttonStyle(.plain)
+                    Button { nav.selectedDate = day } label: {
+                        VStack(spacing: 3) {
+                            Text(settings.calendarText(day, format: "EEEEE")).font(.system(size: 10))
+                            Text(settings.calendarText(day, format: "d")).font(.system(size: 13, weight: .semibold)).foregroundStyle(selected ? .white : .primary).frame(width: 25, height: 25).background(selected ? settings.accent : .clear, in: Circle())
+                            if settings.showLunar { Text(CalendarEngine.lunarText(for: day, calendar: settings.calendar)).font(.system(size: 10)).lineLimit(1) }
+                            if settings.showHolidays {
+                                Text(HolidayEngine.holidays(on: day, calendar: settings.calendar).first?.name ?? "").font(.system(size: 9)).foregroundStyle(settings.accent).lineLimit(1).frame(height: 12)
+                            }
+                        }.frame(maxWidth: .infinity).padding(.bottom, 8).foregroundStyle(Palette.muted)
+                    }.buttonStyle(.plain)
                 }
             }
+            HolidaySummaryView(date: nav.selectedDate).padding(.bottom, settings.showHolidays ? 6 : 0)
             if occurrences.contains(where: { $0.event.isAllDay }) {
                 HStack(spacing: 1) {
                     Text("全天").font(.system(size: 9)).foregroundStyle(Palette.muted).frame(width: 42)
@@ -206,6 +216,8 @@ struct CalendarTimelineView: View {
                     let dayTasks = tasks.filter { $0.deletedAt == nil && $0.status != "abandoned" && (nav.showCompleted || !$0.isCompleted) && $0.parentID == nil && $0.dueAt.map { settings.calendar.isDate($0, inSameDayAs: day) } == true }
                     VStack(alignment: .leading, spacing: 10) {
                         SectionLabel(title: settings.calendarText(day, format: "M月d日 EEEE"), detail: settings.calendar.isDateInToday(day) ? "今天" : nil)
+                        if settings.showLunar { Text("农历" + CalendarEngine.lunarText(for: day, calendar: settings.calendar, fullDate: true)).font(.caption).foregroundStyle(Palette.muted) }
+                        HolidaySummaryView(date: day)
                         if items.isEmpty && (nav.mode != .timeline || dayTasks.isEmpty) { Text("没有安排，享受自由时光").font(.footnote).foregroundStyle(Palette.muted).padding(.vertical, 12) }
                         ForEach(items) { item in AgendaEventCard(occurrence: item, timeFormat: settings.use24Hour, settings: settings) { nav.presentation = .detail(item.event, item.start) } }
                         if nav.mode == .timeline {

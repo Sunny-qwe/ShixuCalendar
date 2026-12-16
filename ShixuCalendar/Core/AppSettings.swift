@@ -9,6 +9,7 @@ import Combine
     @Published var backgroundStrength: Double { didSet { UserDefaults.standard.set(backgroundStrength, forKey: "backgroundStrength") } }
     @Published var weekStartsMonday: Bool { didSet { UserDefaults.standard.set(weekStartsMonday, forKey: "weekStartsMonday") } }
     @Published var showLunar: Bool { didSet { UserDefaults.standard.set(showLunar, forKey: "showLunar") } }
+    @Published var showHolidays: Bool { didSet { UserDefaults.standard.set(showHolidays, forKey: "showHolidays") } }
     @Published var showWeekNumbers: Bool { didSet { UserDefaults.standard.set(showWeekNumbers, forKey: "showWeekNumbers") } }
     @Published var use24Hour: Bool { didSet { UserDefaults.standard.set(use24Hour, forKey: "use24Hour") } }
     @Published var timeZoneID: String { didSet { UserDefaults.standard.set(timeZoneID, forKey: "timeZoneID") } }
@@ -35,12 +36,14 @@ import Combine
     }
     private init() {
         let d = UserDefaults.standard
+        Self.registerCalendarDisplayDefaults(in: d)
         appearance = d.string(forKey: "appearance") ?? "system"
         accentHex = d.string(forKey: "accentHex") ?? "3978FF"
         wallpaper = d.integer(forKey: "wallpaper")
         backgroundStrength = min(0.35, max(0, d.object(forKey: "backgroundStrength") as? Double ?? 0.05))
         weekStartsMonday = d.bool(forKey: "weekStartsMonday")
         showLunar = d.bool(forKey: "showLunar")
+        showHolidays = d.bool(forKey: "showHolidays")
         showWeekNumbers = d.bool(forKey: "showWeekNumbers")
         use24Hour = d.object(forKey: "use24Hour") as? Bool ?? true
         timeZoneID = d.string(forKey: "timeZoneID") ?? TimeZone.current.identifier
@@ -56,5 +59,11 @@ import Combine
         quietHours = d.bool(forKey: "quietHours")
         quietStart = d.object(forKey: "quietStart") as? Int ?? 22
         quietEnd = d.object(forKey: "quietEnd") as? Int ?? 8
+    }
+
+    static func registerCalendarDisplayDefaults(in defaults: UserDefaults) {
+        // Registration also repairs existing installations where the old bool
+        // lookup returned false for a missing key. Explicit user choices survive.
+        defaults.register(defaults: ["showLunar": true, "showHolidays": true])
     }
 }

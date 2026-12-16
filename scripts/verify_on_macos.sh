@@ -6,6 +6,7 @@ if ! command -v xcodebuild >/dev/null 2>&1; then
   exit 1
 fi
 python3 scripts/generate_project.py "$@"
+python3 scripts/validate_holidays.py
 xcodebuild -list -project ShixuCalendar.xcodeproj
 CALENDAR_DEVICE_ID="$(python3 scripts/select_simulator.py)"
 if [ -z "$CALENDAR_DEVICE_ID" ]; then
