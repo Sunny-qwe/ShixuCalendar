@@ -16,7 +16,7 @@ struct SettingsView: View {
                         Image("ProfileAvatar").resizable().scaledToFill().frame(width: 57, height: 57).clipShape(Circle())
                         VStack(alignment: .leading, spacing: 5) { Text(settings.displayName).font(.system(size: 18, weight: .semibold)); Text("记录每一个重要时刻").font(.system(size: 12)).foregroundStyle(Palette.muted) }
                         Spacer(); Image(systemName: "chevron.right").font(.caption).foregroundStyle(Palette.muted)
-                    }.foregroundStyle(.primary).appCard()
+                    }.foregroundStyle(.primary).appCard().contentShape(Rectangle())
                 }.buttonStyle(.plain).padding(.horizontal, 20)
                 VStack(spacing: 0) {
                     SettingsLink(symbol: "person.crop.square", title: "账号与同步") { DataManagementView() }
@@ -51,7 +51,19 @@ struct SettingsLink<Destination: View>: View {
     @ViewBuilder var destination: Destination
     var body: some View {
         VStack(spacing: 0) {
-            NavigationLink { destination.navigationBarHidden(false) } label: { HStack(spacing: 13) { Image(systemName: symbol).font(.system(size: 18)).frame(width: 22); Text(title).font(.system(size: 15)); Spacer(); Text(detail).font(.system(size: 12)).foregroundStyle(Palette.muted); Image(systemName: "chevron.right").font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.muted) }.foregroundStyle(.primary).padding(.horizontal, 18).frame(minHeight: 51) }.buttonStyle(.plain)
+            NavigationLink { destination.navigationBarHidden(false) } label: {
+                HStack(spacing: 13) {
+                    Image(systemName: symbol).font(.system(size: 18)).frame(width: 22)
+                    Text(title).font(.system(size: 15))
+                    Spacer()
+                    Text(detail).font(.system(size: 12)).foregroundStyle(Palette.muted)
+                    Image(systemName: "chevron.right").font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.muted)
+                }
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 18)
+                .frame(maxWidth: .infinity, minHeight: 51)
+                .contentShape(Rectangle())
+            }.buttonStyle(.plain).accessibilityIdentifier("settings.row.\(symbol)")
             if showsDivider { Divider().opacity(0.5).padding(.leading, 51) }
         }
     }

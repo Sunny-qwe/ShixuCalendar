@@ -36,7 +36,33 @@ import XCTest
             attachment.name = "screen-" + tab
             attachment.lifetime = .keepAlways
             add(attachment)
+            if tab == "profile" {
+                assertSettingsRowOpens(app, symbol: "person.crop.square", horizontalPosition: 0.65, destinationTitle: "数据与同步")
+                assertSettingsRowOpens(app, symbol: "paintpalette", horizontalPosition: 0.97, destinationTitle: "主题设置")
+                assertSettingsRowOpens(app, symbol: "bell", horizontalPosition: 0.02, destinationTitle: "通知设置")
+            }
         }
+    }
+
+    private func assertSettingsRowOpens(_ app: XCUIApplication, symbol: String, horizontalPosition: CGFloat, destinationTitle: String, file: StaticString = #filePath, line: UInt = #line) {
+        let identifier = "settings.row." + symbol
+        let button = app.buttons[identifier].firstMatch
+        let row = button.exists ? button : app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "Missing settings row: \(identifier)", file: file, line: line)
+        let isHittable = NSPredicate { element, _ in
+            (element as? XCUIElement)?.isHittable == true
+        }
+        let hittable = XCTNSPredicateExpectation(predicate: isHittable, object: row)
+        XCTAssertEqual(XCTWaiter.wait(for: [hittable], timeout: 5), .completed, "Settings row is not tappable: \(identifier)", file: file, line: line)
+        row.coordinate(withNormalizedOffset: CGVector(dx: horizontalPosition, dy: 0.5)).tap()
+        let destination = app.navigationBars[destinationTitle]
+        XCTAssertTrue(destination.waitForExistence(timeout: 5), "Tapping row whitespace did not open \(destinationTitle)", file: file, line: line)
+        let back = destination.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "Missing back button in \(destinationTitle)", file: file, line: line)
+        back.tap()
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "Settings row did not return: \(identifier)", file: file, line: line)
+        let returnedHittable = XCTNSPredicateExpectation(predicate: isHittable, object: row)
+        XCTAssertEqual(XCTWaiter.wait(for: [returnedHittable], timeout: 5), .completed, "Settings row is not tappable after returning: \(identifier)", file: file, line: line)
     }
 
     private func assertInsideScreen(_ element: XCUIElement, screen: CGRect, inset: CGFloat = 0, file: StaticString = #filePath, line: UInt = #line) {

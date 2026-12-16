@@ -21,7 +21,7 @@ struct ProfileView: View {
                         Image("ProfileAvatar").resizable().scaledToFill().frame(width: 54, height: 54).clipShape(Circle()).overlay(Circle().stroke(.white.opacity(0.8), lineWidth: 2))
                         VStack(alignment: .leading, spacing: 5) { Text(settings.displayName).font(.system(size: 18, weight: .semibold)); Text("记录每一个重要时刻").font(.system(size: 11)).foregroundStyle(Palette.muted) }
                         Spacer(); Image(systemName: "chevron.right").font(.system(size: 11)).foregroundStyle(Palette.muted)
-                    }.foregroundStyle(.primary).appCard()
+                    }.foregroundStyle(.primary).appCard().contentShape(Rectangle())
                 }.buttonStyle(.plain).padding(.horizontal, 20)
                 HStack(spacing: 0) {
                     profileStat("\(events.filter { $0.deletedAt == nil }.count)", caption: "记录日程", symbol: "calendar")
