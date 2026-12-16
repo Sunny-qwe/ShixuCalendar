@@ -162,12 +162,21 @@ struct PreparedCalendarShare: Identifiable {
         }
     }
     private func records(in zoneID: CKRecordZone.ID, database: CKDatabase) async throws -> [CKRecord] {
-        var result = try await database.records(matching: CKQuery(recordType: "ShixuCalendar", predicate: NSPredicate(value: true)), inZoneWith: zoneID)
+        var result = try await database.records(
+            matching: CKQuery(recordType: "ShixuCalendar", predicate: NSPredicate(value: true)),
+            inZoneWith: zoneID,
+            desiredKeys: nil,
+            resultsLimit: CKQueryOperation.maximumResults
+        )
         var records: [CKRecord] = []
         while true {
             for (_, match) in result.matchResults { records.append(try match.get()) }
             guard let cursor = result.queryCursor else { break }
-            result = try await database.records(continuingMatchFrom: cursor)
+            result = try await database.records(
+                continuingMatchFrom: cursor,
+                desiredKeys: nil,
+                resultsLimit: CKQueryOperation.maximumResults
+            )
         }
         return records
     }
