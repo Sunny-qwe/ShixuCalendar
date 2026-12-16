@@ -1,6 +1,6 @@
 # 时序 Calendar · iOS 原生工程
 
-根据用户提供的需求文档和拼版原型实现，使用 SwiftUI、SwiftData、UserNotifications、EventKit、MapKit、CloudKit 与 WidgetKit。最低 iOS 17；包含 App、小组件扩展和 XCTest 三个 target，没有第三方运行时依赖。
+根据用户提供的需求文档和拼版原型实现，使用 SwiftUI、SwiftData、UserNotifications、EventKit、MapKit、CloudKit 与 WidgetKit。最低 iOS 17；包含 App、小组件扩展、业务 XCTest 和 UI XCTest 四个 target，没有第三方运行时依赖。
 
 **验证状态：标准 App / Widget 已通过 GitHub macOS 上的 Xcode 构建及 64 项 XCTest（0 失败）。** [成功记录](https://github.com/Sunny-qwe/ShixuCalendar/actions/runs/49753436451)。自签发行包由独立 Release 工作流再次验证后发布；真机安装、系统服务和逐像素 UI 仍需验收。具体覆盖与剩余差距见 [功能清单](docs/FEATURES.md)。
 
@@ -62,6 +62,7 @@ ShixuCalendar/
   Resources/            图标、壁纸、头像和隐私清单
 ShixuWidgets/           主屏幕与锁屏小组件
 ShixuCalendarTests/     关键业务 XCTest 源码
+ShixuCalendarUITests/   四个主页面的屏幕边界回归与截图
 Config/                Info.plist、entitlements
 scripts/               工程生成、PBX 结构校验、macOS 构建测试
 tools/                 美术资源生成和 Swift 语法校验

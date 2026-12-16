@@ -33,14 +33,21 @@ struct AppBackground: View {
     @Environment(\.colorScheme) private var scheme
     @EnvironmentObject private var settings: AppSettings
     var body: some View {
-        ZStack {
-            (scheme == .dark ? Color(hex: "111322") : Color(hex: "F5F6FF"))
-            if scheme == .light {
-                let colors = ["E5E5FF", "E3EDF9", "E0F0EE", "F7E8ED"]
-                LinearGradient(colors: [Color(hex: colors[min(3, max(0, settings.wallpaper))]).opacity(0.9), .clear, Color(hex: "ECE8FF").opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                Image(["WallpaperLavender", "WallpaperSea", "WallpaperSage", "WallpaperMeadow"][min(3, max(0, settings.wallpaper))]).resizable().scaledToFill().blur(radius: 60 * (1 - min(0.35, max(0, settings.backgroundStrength)) / 0.35)).opacity(min(0.35, max(0, settings.backgroundStrength)))
-            }
-        }.ignoresSafeArea()
+        GeometryReader { viewport in
+            ZStack {
+                (scheme == .dark ? Color(hex: "111322") : Color(hex: "F5F6FF"))
+                if scheme == .light {
+                    let colors = ["E5E5FF", "E3EDF9", "E0F0EE", "F7E8ED"]
+                    LinearGradient(colors: [Color(hex: colors[min(3, max(0, settings.wallpaper))]).opacity(0.9), .clear, Color(hex: "ECE8FF").opacity(0.55)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    Image(["WallpaperLavender", "WallpaperSea", "WallpaperSage", "WallpaperMeadow"][min(3, max(0, settings.wallpaper))])
+                        .resizable().scaledToFill()
+                        .frame(width: viewport.size.width, height: viewport.size.height)
+                        .clipped()
+                        .blur(radius: 60 * (1 - min(0.35, max(0, settings.backgroundStrength)) / 0.35))
+                        .opacity(min(0.35, max(0, settings.backgroundStrength)))
+                }
+            }.frame(width: viewport.size.width, height: viewport.size.height).clipped()
+        }.ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
     }
 }
 
@@ -64,7 +71,7 @@ struct PageHeader<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 27, weight: .bold))
+                Text(title).font(.system(size: 27, weight: .bold)).accessibilityIdentifier("page.title")
                 if let subtitle { Text(subtitle).font(.system(size: 12)).foregroundStyle(Palette.muted) }
             }
             Spacer()
@@ -77,7 +84,7 @@ struct AddButton: View {
     @EnvironmentObject private var settings: AppSettings
     var action: () -> Void
     var body: some View {
-        Button(action: action) { Image(systemName: "plus").font(.system(size: 19, weight: .medium)).foregroundStyle(.white).frame(width: 34, height: 34).background(settings.accent.gradient, in: Circle()).shadow(color: settings.accent.opacity(0.18), radius: 5, y: 2) }.accessibilityLabel("新建")
+        Button(action: action) { Image(systemName: "plus").font(.system(size: 19, weight: .medium)).foregroundStyle(.white).frame(width: 34, height: 34).background(settings.accent.gradient, in: Circle()).shadow(color: settings.accent.opacity(0.18), radius: 5, y: 2) }.accessibilityLabel("新建").accessibilityIdentifier("page.add")
     }
 }
 

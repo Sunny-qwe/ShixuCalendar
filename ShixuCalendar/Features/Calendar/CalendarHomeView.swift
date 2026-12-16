@@ -31,7 +31,9 @@ struct CalendarHomeView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack { AppBackground(); tabContent }.safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+            tabContent.frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background { AppBackground() }
+                .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
                 .toolbar(.hidden, for: .navigationBar)
                 .sheet(item: $nav.presentation, onDismiss: { nav.pendingDueDate = nil; WidgetBridge.update(context: context) }) { destination in sheet(for: destination) }
                 .sheet(isPresented: $creatingTask) { quickTaskSheet }
@@ -98,8 +100,8 @@ struct CalendarHomeView: View {
                 } label: { HStack(spacing: 6) { Text(settings.calendarText(nav.selectedDate, format: "yyyy年M月")).font(.system(size: 18, weight: .bold)); Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold)) }.foregroundStyle(.primary) }
                 Spacer()
                 WeatherBadgeView().scaleEffect(0.86, anchor: .trailing).frame(maxWidth: 90)
-                Button { nav.changeDate(by: .month, amount: -1) } label: { Image(systemName: "chevron.left").font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.muted).frame(width: 27, height: 30) }.accessibilityLabel("上个月")
-                Button { nav.changeDate(by: .month, amount: 1) } label: { Image(systemName: "chevron.right").font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.muted).frame(width: 27, height: 30) }.accessibilityLabel("下个月")
+                Button { nav.changeDate(by: .month, amount: -1) } label: { Image(systemName: "chevron.left").font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.muted).frame(width: 27, height: 30) }.accessibilityLabel("上个月").accessibilityIdentifier("calendar.previousMonth")
+                Button { nav.changeDate(by: .month, amount: 1) } label: { Image(systemName: "chevron.right").font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.muted).frame(width: 27, height: 30) }.accessibilityLabel("下个月").accessibilityIdentifier("calendar.nextMonth")
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 5) {
                 ForEach(weekdaySymbols, id: \.self) { day in Text(day).font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity).frame(height: 21) }
@@ -192,7 +194,7 @@ struct CalendarHomeView: View {
     }
 
     private func tabButton(_ tab: MainTab, title: String, symbol: String) -> some View {
-        Button { nav.tab = tab; if tab == .views && nav.mode == .month { nav.mode = .week } } label: { VStack(spacing: 3) { Image(systemName: nav.tab == tab && symbol != "calendar" ? symbol + ".fill" : symbol).font(.system(size: 18, weight: .regular)); Text(title).font(.system(size: 10, weight: nav.tab == tab ? .semibold : .regular)) }.foregroundStyle(nav.tab == tab ? settings.accent : Palette.muted).frame(maxWidth: .infinity).frame(height: 40).contentShape(Rectangle()) }.buttonStyle(.plain)
+        Button { nav.tab = tab; if tab == .views && nav.mode == .month { nav.mode = .week } } label: { VStack(spacing: 3) { Image(systemName: nav.tab == tab && symbol != "calendar" ? symbol + ".fill" : symbol).font(.system(size: 18, weight: .regular)); Text(title).font(.system(size: 10, weight: nav.tab == tab ? .semibold : .regular)) }.foregroundStyle(nav.tab == tab ? settings.accent : Palette.muted).frame(maxWidth: .infinity).frame(height: 40).contentShape(Rectangle()) }.buttonStyle(.plain).accessibilityIdentifier("tab.\(tab)")
     }
 
     @ViewBuilder private func sheet(for destination: SheetDestination) -> some View {

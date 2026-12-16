@@ -8,6 +8,13 @@
 		isa = PBXBuildFile;
 		fileRef = 2A42B3263F3778FF83E6DC8D;
 	};
+	01FA246A09460C7CA20B9549 = {
+		isa = PBXFileReference;
+		explicitFileType = wrapper.cfbundle;
+		includeInIndex = 0;
+		path = "ShixuCalendarUITests.xctest";
+		sourceTree = "BUILT_PRODUCTS_DIR";
+	};
 	038D23AB3FD4F9EA488929DD = {
 		isa = PBXFileReference;
 		lastKnownFileType = sourcecode.swift;
@@ -60,7 +67,7 @@
 			INFOPLIST_FILE = "Config/Widget-Info.plist";
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-			MARKETING_VERSION = 1.0.0;
+			MARKETING_VERSION = 1.0.1;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.widgets";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -86,6 +93,13 @@
 	1898A3754B127C1AFC992E6A = {
 		isa = PBXBuildFile;
 		fileRef = 6AF345333BEEB3F5E96AB497;
+	};
+	18DAABC884EA51465E654680 = {
+		isa = PBXResourcesBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+		);
+		runOnlyForDeploymentPostprocessing = 0;
 	};
 	19EA6EB391B857C64C3BC614 = {
 		isa = PBXBuildFile;
@@ -224,7 +238,7 @@
 			GENERATE_INFOPLIST_FILE = YES;
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-			MARKETING_VERSION = 1.0.0;
+			MARKETING_VERSION = 1.0.1;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.tests";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -249,6 +263,12 @@
 		includeInIndex = 0;
 		path = "ShixuCalendarTests.xctest";
 		sourceTree = "BUILT_PRODUCTS_DIR";
+	};
+	335A8B333E6FF81B1C1675AB = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendarUITests/ScreenBoundsTests.swift";
+		sourceTree = "SOURCE_ROOT";
 	};
 	352F994A04C355AECB758D6C = {
 		isa = PBXCopyFilesBuildPhase;
@@ -318,7 +338,7 @@
 			INFOPLIST_FILE = "Config/App-Info.plist";
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-			MARKETING_VERSION = 1.0.0;
+			MARKETING_VERSION = 1.0.1;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -452,6 +472,13 @@
 		path = "ShixuCalendar/Services/WeatherService.swift";
 		sourceTree = "SOURCE_ROOT";
 	};
+	638DE50AE466645FA23D69D0 = {
+		isa = PBXFrameworksBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
 	63BFD8BC03915FE99456E4F2 = {
 		isa = PBXFileReference;
 		lastKnownFileType = sourcecode.swift;
@@ -463,6 +490,29 @@
 		lastKnownFileType = sourcecode.swift;
 		path = "ShixuCalendar/Core/AppSettings.swift";
 		sourceTree = "SOURCE_ROOT";
+	};
+	6AA86A36C8B8A3A68ED1C5AF = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			CODE_SIGN_STYLE = "Automatic";
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			ENABLE_USER_SCRIPT_SANDBOXING = YES;
+			GENERATE_INFOPLIST_FILE = YES;
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+			MARKETING_VERSION = 1.0.1;
+			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.uitests";
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = "iphoneos";
+			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			SUPPORTS_MACCATALYST = NO;
+			SWIFT_EMIT_LOC_STRINGS = YES;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			TEST_TARGET_NAME = "ShixuCalendar";
+		};
+		name = "Debug";
 	};
 	6AEC6484D384FF1DC4E26678 = {
 		isa = PBXBuildFile;
@@ -506,7 +556,7 @@
 			INFOPLIST_FILE = "Config/App-Info.plist";
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-			MARKETING_VERSION = 1.0.0;
+			MARKETING_VERSION = 1.0.1;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -569,6 +619,7 @@
 			9C5206F88549B32FFAE0AEE9,
 			C23A2B9796C9619AC30BA94F,
 			4AE7047B0B5E34D8238EC97E,
+			A70EC84734A10F728531B74B,
 			24539C072E74E2CC10027343,
 			93A1E67F71415E98A564A611,
 		);
@@ -610,13 +661,18 @@
 			FBC1711E15C8F0AF2B707FD6,
 			245855580548E1AC89A326C6,
 			32C5431F7C52AA99E1C2DAD6,
+			01FA246A09460C7CA20B9549,
 		);
 		name = "Products";
 		sourceTree = "<group>";
 	};
+	94B895CE4A9EFE9BD4F7A327 = {
+		isa = PBXBuildFile;
+		fileRef = 335A8B333E6FF81B1C1675AB;
+	};
 	964C8F615D13B6E9B1E83590 = {
 		isa = PBXProject;
-		attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1600; TargetAttributes = {1E72ECF69759AE172201D8C7 = {CreatedOnToolsVersion = 16.0; SystemCapabilities = {com.apple.ApplicationGroups.iOS = {enabled = 1; }; com.apple.iCloud = {enabled = 1; }; }; }; CBEBE2F857E5AC8593B5C311 = {CreatedOnToolsVersion = 16.0; SystemCapabilities = {com.apple.ApplicationGroups.iOS = {enabled = 1; }; }; }; E41607C7DCA817F6FCD463CE = {CreatedOnToolsVersion = 16.0; TestTargetID = 1E72ECF69759AE172201D8C7; }; }; };
+		attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1600; TargetAttributes = {1E72ECF69759AE172201D8C7 = {CreatedOnToolsVersion = 16.0; SystemCapabilities = {com.apple.ApplicationGroups.iOS = {enabled = 1; }; com.apple.iCloud = {enabled = 1; }; }; }; CBEBE2F857E5AC8593B5C311 = {CreatedOnToolsVersion = 16.0; SystemCapabilities = {com.apple.ApplicationGroups.iOS = {enabled = 1; }; }; }; E41607C7DCA817F6FCD463CE = {CreatedOnToolsVersion = 16.0; TestTargetID = 1E72ECF69759AE172201D8C7; }; A8F25F3336EF262C73ED6836 = {CreatedOnToolsVersion = 16.0; TestTargetID = 1E72ECF69759AE172201D8C7; }; }; };
 		buildConfigurationList = CA2DD59D37D55118D6A69647;
 		compatibilityVersion = "Xcode 14.0";
 		developmentRegion = "zh-Hans";
@@ -634,6 +690,7 @@
 			1E72ECF69759AE172201D8C7,
 			CBEBE2F857E5AC8593B5C311,
 			E41607C7DCA817F6FCD463CE,
+			A8F25F3336EF262C73ED6836,
 		);
 	};
 	9B03C6859491EB5C1746D4B7 = {
@@ -712,6 +769,29 @@
 		isa = PBXBuildFile;
 		fileRef = BAAE2C141F15A3A584C95081;
 	};
+	A01FFA8E0BB893A700707C0D = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			CODE_SIGN_STYLE = "Automatic";
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			ENABLE_USER_SCRIPT_SANDBOXING = YES;
+			GENERATE_INFOPLIST_FILE = YES;
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+			MARKETING_VERSION = 1.0.1;
+			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.uitests";
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = "iphoneos";
+			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			SUPPORTS_MACCATALYST = NO;
+			SWIFT_EMIT_LOC_STRINGS = YES;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			TEST_TARGET_NAME = "ShixuCalendar";
+		};
+		name = "Release";
+	};
 	A13A0192E796C916574F567C = {
 		isa = PBXSourcesBuildPhase;
 		buildActionMask = 2147483647;
@@ -780,11 +860,37 @@
 		isa = PBXBuildFile;
 		fileRef = 6292B71AB255F3E858299888;
 	};
+	A70EC84734A10F728531B74B = {
+		isa = PBXGroup;
+		children = (
+			335A8B333E6FF81B1C1675AB,
+		);
+		name = "ShixuCalendarUITests";
+		sourceTree = "<group>";
+	};
 	A768A605A785439B8942EBC9 = {
 		isa = PBXFileReference;
 		lastKnownFileType = text.plist.xml;
 		path = "Config/Widget-Info.plist";
 		sourceTree = "SOURCE_ROOT";
+	};
+	A8F25F3336EF262C73ED6836 = {
+		isa = PBXNativeTarget;
+		buildConfigurationList = C5837949AC79CE01F1C04E8D;
+		buildPhases = (
+			DED9C27355BFF0CCBC6D64B0,
+			638DE50AE466645FA23D69D0,
+			18DAABC884EA51465E654680,
+		);
+		buildRules = (
+		);
+		dependencies = (
+			FA4D19D4FA1379D651E846A8,
+		);
+		name = "ShixuCalendarUITests";
+		productName = "ShixuCalendarUITests";
+		productReference = 01FA246A09460C7CA20B9549;
+		productType = "com.apple.product-type.bundle.ui-testing";
 	};
 	ABB1C9F9217EEB794E284D0F = {
 		isa = PBXFileReference;
@@ -809,7 +915,7 @@
 			GENERATE_INFOPLIST_FILE = YES;
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-			MARKETING_VERSION = 1.0.0;
+			MARKETING_VERSION = 1.0.1;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.tests";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -927,6 +1033,15 @@
 		lastKnownFileType = sourcecode.swift;
 		path = "ShixuCalendar/Core/HabitWeeklyMath.swift";
 		sourceTree = "SOURCE_ROOT";
+	};
+	C5837949AC79CE01F1C04E8D = {
+		isa = XCConfigurationList;
+		buildConfigurations = (
+			6AA86A36C8B8A3A68ED1C5AF,
+			A01FFA8E0BB893A700707C0D,
+		);
+		defaultConfigurationIsVisible = 0;
+		defaultConfigurationName = "Release";
 	};
 	C8D5D1FDDD9EFBF5DD5639A9 = {
 		isa = PBXBuildFile;
@@ -1047,6 +1162,14 @@
 		};
 		name = "Release";
 	};
+	DED9C27355BFF0CCBC6D64B0 = {
+		isa = PBXSourcesBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+			94B895CE4A9EFE9BD4F7A327,
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
 	DFFD2F6E7BB1E5C6FF5E8841 = {
 		isa = PBXBuildFile;
 		fileRef = 8204075E448982D14D90D26F;
@@ -1092,7 +1215,7 @@
 			INFOPLIST_FILE = "Config/Widget-Info.plist";
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-			MARKETING_VERSION = 1.0.0;
+			MARKETING_VERSION = 1.0.1;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.widgets";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";

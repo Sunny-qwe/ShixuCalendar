@@ -54,7 +54,7 @@ def main() -> None:
     objects = project['objects']
     root = objects[project['rootObject']]
     targets = {objects[i]['name']: objects[i] for i in root['targets']}
-    assert set(targets) == {'ShixuCalendar', 'ShixuWidgets', 'ShixuCalendarTests'}
+    assert set(targets) == {'ShixuCalendar', 'ShixuWidgets', 'ShixuCalendarTests', 'ShixuCalendarUITests'}
     for obj in objects.values():
         if obj.get('isa') == 'PBXFileReference' and obj.get('sourceTree') == 'SOURCE_ROOT':
             assert (ROOT / obj['path']).exists(), 'Missing source/resource: ' + obj['path']
@@ -65,9 +65,14 @@ def main() -> None:
     expected_app = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'ShixuCalendar').rglob('*.swift')}
     expected_widget = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'ShixuWidgets').rglob('*.swift')} | {p for p in expected_app if '/Shared/' in p}
     expected_tests = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'ShixuCalendarTests').rglob('*.swift')}
+    expected_ui_tests = {p.relative_to(ROOT).as_posix() for p in (ROOT / 'ShixuCalendarUITests').rglob('*.swift')}
     assert sources('ShixuCalendar') == expected_app, 'App source membership is stale; rerun generate_project.py'
     assert sources('ShixuWidgets') == expected_widget, 'Widget source membership is stale'
     assert sources('ShixuCalendarTests') == expected_tests, 'Test source membership is stale'
+    assert sources('ShixuCalendarUITests') == expected_ui_tests, 'UI test source membership is stale'
+    assert targets['ShixuCalendarUITests']['productType'] == 'com.apple.product-type.bundle.ui-testing'
+    for config_id in objects[targets['ShixuCalendarUITests']['buildConfigurationList']]['buildConfigurations']:
+        assert objects[config_id]['buildSettings']['TEST_TARGET_NAME'] == 'ShixuCalendar'
     for target in targets.values():
         for config_id in objects[target['buildConfigurationList']]['buildConfigurations']:
             settings = objects[config_id]['buildSettings']
@@ -96,8 +101,9 @@ def main() -> None:
     scheme = ET.parse(ROOT / 'ShixuCalendar.xcodeproj/xcshareddata/xcschemes/ShixuCalendar.xcscheme')
     for reference in scheme.iter('BuildableReference'):
         assert reference.attrib['BlueprintIdentifier'] in objects
+    assert {r.attrib['BlueprintName'] for r in scheme.findall('.//TestableReference/BuildableReference')} == {'ShixuCalendarTests', 'ShixuCalendarUITests'}
     ET.parse(ROOT / 'ShixuCalendar.xcodeproj/project.xcworkspace/contents.xcworkspacedata')
-    print(f'Project structure passed: {len(objects)} objects, {len(expected_app)} app / {len(expected_widget)} widget / {len(expected_tests)} test source memberships, plist configurations, widget embedding and shared scheme.')
+    print(f'Project structure passed: {len(objects)} objects, {len(expected_app)} app / {len(expected_widget)} widget / {len(expected_tests)} unit test / {len(expected_ui_tests)} UI test source memberships, plist configurations, widget embedding and shared scheme.')
 
 
 if __name__ == '__main__':

@@ -8,12 +8,18 @@
          <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="YES">
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="E41607C7DCA817F6FCD463CE" BuildableName="ShixuCalendarTests.xctest" BlueprintName="ShixuCalendarTests" ReferencedContainer="container:ShixuCalendar.xcodeproj" />
          </BuildActionEntry>
+         <BuildActionEntry buildForTesting="YES" buildForRunning="NO" buildForProfiling="NO" buildForArchiving="NO" buildForAnalyzing="YES">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A8F25F3336EF262C73ED6836" BuildableName="ShixuCalendarUITests.xctest" BlueprintName="ShixuCalendarUITests" ReferencedContainer="container:ShixuCalendar.xcodeproj" />
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction buildConfiguration="Debug" selectedDebuggerIdentifier="Xcode.DebuggerFoundation.Debugger.LLDB" selectedLauncherIdentifier="Xcode.IDEFoundation.Launcher.LLDB" shouldUseLaunchSchemeArgsEnv="YES">
       <Testables>
          <TestableReference skipped="NO" parallelizable="NO">
             <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="E41607C7DCA817F6FCD463CE" BuildableName="ShixuCalendarTests.xctest" BlueprintName="ShixuCalendarTests" ReferencedContainer="container:ShixuCalendar.xcodeproj" />
+         </TestableReference>
+         <TestableReference skipped="NO" parallelizable="NO">
+            <BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="A8F25F3336EF262C73ED6836" BuildableName="ShixuCalendarUITests.xctest" BlueprintName="ShixuCalendarUITests" ReferencedContainer="container:ShixuCalendar.xcodeproj" />
          </TestableReference>
       </Testables>
       <MacroExpansion>

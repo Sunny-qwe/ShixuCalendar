@@ -14,7 +14,7 @@ def main():
     import tree_sitter_swift
     parser = Parser(Language(tree_sitter_swift.language()))
     problems = []
-    swift = list((ROOT / 'ShixuCalendar').rglob('*.swift')) + list((ROOT / 'ShixuWidgets').rglob('*.swift')) + list((ROOT / 'ShixuCalendarTests').rglob('*.swift'))
+    swift = [path for directory in ('ShixuCalendar', 'ShixuWidgets', 'ShixuCalendarTests', 'ShixuCalendarUITests') for path in (ROOT / directory).rglob('*.swift')]
     for path in swift:
         source = path.read_bytes()
         tree = parser.parse(source)
