@@ -50,7 +50,13 @@ struct CalendarHomeView: View {
                 .onOpenURL { url in
                     if url.scheme == "shixu" { nav.tab = .calendar; nav.selectedDate = settings.calendar.startOfDay(for: .now) }
                     else if url.pathExtension.lowercased() == "ics" { nav.presentation = .openICS(url) }
-                    else if url.host?.contains("icloud.com") == true { Task { do { try await SharingService.shared.acceptShareURL(url); nav.tab = .profile; nav.profileDestination = .sharing } catch { nav.alert = error.localizedDescription } } }
+                    else if url.host?.contains("icloud.com") == true {
+                        guard BuildCapabilities.cloudKit else {
+                            nav.alert = "当前安装包使用本机日历，iCloud 共享需要配置开发者账户与云容器。"
+                            return
+                        }
+                        Task { do { try await SharingService.shared.acceptShareURL(url); nav.tab = .profile; nav.profileDestination = .sharing } catch { nav.alert = error.localizedDescription } }
+                    }
                 }
                 .onChange(of: nav.selectedDate) { _, _ in WidgetBridge.update(context: context) }
                 .onChange(of: settings.timeZoneID) { _, _ in nav.selectedDate = settings.calendar.startOfDay(for: nav.selectedDate); Task { await NotificationService.shared.reschedule(context: context) }; WidgetBridge.update(context: context) }

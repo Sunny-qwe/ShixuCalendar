@@ -57,12 +57,35 @@ import XCTest
         row.coordinate(withNormalizedOffset: CGVector(dx: horizontalPosition, dy: 0.5)).tap()
         let destination = app.navigationBars[destinationTitle]
         XCTAssertTrue(destination.waitForExistence(timeout: 5), "Tapping row whitespace did not open \(destinationTitle)", file: file, line: line)
+        if symbol == "person.crop.square" {
+            assertSharingPageOpens(app, dataNavigationBar: destination, file: file, line: line)
+        }
         let back = destination.buttons.element(boundBy: 0)
         XCTAssertTrue(back.waitForExistence(timeout: 5), "Missing back button in \(destinationTitle)", file: file, line: line)
         back.tap()
         XCTAssertTrue(row.waitForExistence(timeout: 5), "Settings row did not return: \(identifier)", file: file, line: line)
         let returnedHittable = XCTNSPredicateExpectation(predicate: isHittable, object: row)
         XCTAssertEqual(XCTWaiter.wait(for: [returnedHittable], timeout: 5), .completed, "Settings row is not tappable after returning: \(identifier)", file: file, line: line)
+    }
+
+    private func assertSharingPageOpens(_ app: XCUIApplication, dataNavigationBar: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        let sharingLink = app.buttons["共享日历"].firstMatch
+        for _ in 0..<6 {
+            if sharingLink.exists && sharingLink.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(sharingLink.waitForExistence(timeout: 5), "Missing sharing link in 数据与同步", file: file, line: line)
+        XCTAssertTrue(sharingLink.isHittable, "Sharing link is not tappable", file: file, line: line)
+        sharingLink.tap()
+        let sharingNavigationBar = app.navigationBars["共享日历"]
+        XCTAssertTrue(sharingNavigationBar.waitForExistence(timeout: 5), "Sharing page did not open", file: file, line: line)
+        XCTAssertTrue(sharingNavigationBar.isHittable, "Sharing navigation title is not visible", file: file, line: line)
+        XCTAssertEqual(app.state, .runningForeground, "Opening sharing must keep the app running", file: file, line: line)
+        let back = sharingNavigationBar.buttons.element(boundBy: 0)
+        XCTAssertTrue(back.waitForExistence(timeout: 5), "Missing back button in 共享日历", file: file, line: line)
+        back.tap()
+        XCTAssertTrue(dataNavigationBar.waitForExistence(timeout: 5), "Did not return to 数据与同步", file: file, line: line)
+        XCTAssertEqual(app.state, .runningForeground, "Returning from sharing must keep the app running", file: file, line: line)
     }
 
     private func assertInsideScreen(_ element: XCUIElement, screen: CGRect, inset: CGFloat = 0, file: StaticString = #filePath, line: UInt = #line) {
