@@ -18,6 +18,7 @@ struct CalendarHomeView: View {
     @State private var gridWidth: CGFloat = 0
     @State private var rangeStart: Date?
     @State private var rangeEnd: Date?
+    @State private var suppressMonthSwipeUntil = Date.distantPast
     @State private var keyboardIsVisible = false
     @Environment(\.scenePhase) private var scenePhase
 
@@ -125,6 +126,7 @@ struct CalendarHomeView: View {
             .onPreferenceChange(MonthGridWidthKey.self) { gridWidth = $0 }
             .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named("monthGrid"))).onChanged { value in
                 if case .second(true, let drag?) = value {
+                    suppressMonthSwipeUntil = Date().addingTimeInterval(1)
                     rangeStart = dateAtGridLocation(drag.startLocation, dates: dates)
                     rangeEnd = dateAtGridLocation(drag.location, dates: dates)
                 }
@@ -135,7 +137,20 @@ struct CalendarHomeView: View {
                 if first == last { nav.presentation = .event(nil, first) }
                 else { nav.presentation = .eventRange(min(first, last), max(first, last)) }
             })
-        }.appCard(padding: 14)
+        }
+        .contentShape(Rectangle())
+        // Swipe left/right across the calendar card to switch month, alongside
+        // (not instead of) day taps, vertical scrolling and long-press range
+        // selection: only a clearly horizontal drag counts.
+        .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
+            let dx = value.translation.width, dy = value.translation.height
+            guard Date() > suppressMonthSwipeUntil, rangeStart == nil,
+                  abs(dx) > 50, abs(dx) > abs(dy) * 2 else { return }
+            withAnimation(.easeInOut(duration: 0.22)) {
+                nav.changeDate(by: .month, amount: dx < 0 ? 1 : -1)
+            }
+        })
+        .appCard(padding: 14)
     }
 
     private func dateCell(_ date: Date, info: MonthDayInformation) -> some View {
