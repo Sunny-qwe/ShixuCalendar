@@ -4,10 +4,14 @@ import UserNotifications
 @testable import ShixuCalendar
 
 @MainActor final class SystemServicesTests: XCTestCase {
+    // Backup tests create multiple stores, all retained for the test lifetime.
+    private var containers: [ModelContainer] = []
     private func context() throws -> ModelContext {
         let schema = AppSchema.schema
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-        return try ModelContainer(for: schema, configurations: [configuration]).mainContext
+        let container = try ModelContainer(for: schema, configurations: [configuration])
+        containers.append(container)
+        return container.mainContext
     }
 
     func testFullBackupPreservesRelationsRecurrenceAndPausedHistory() throws {

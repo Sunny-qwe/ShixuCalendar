@@ -3,10 +3,14 @@ import SwiftData
 @testable import ShixuCalendar
 
 @MainActor final class ImportAndParsingTests: XCTestCase {
+    // A context must not outlive its container; each test owns its stores.
+    private var containers: [ModelContainer] = []
     private func context() throws -> ModelContext {
         let schema = AppSchema.schema
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)
-        return try ModelContainer(for: schema, configurations: [configuration]).mainContext
+        let container = try ModelContainer(for: schema, configurations: [configuration])
+        containers.append(container)
+        return container.mainContext
     }
     private var calendar: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = TimeZone(identifier: "Asia/Shanghai")!; return c }
     private var now: Date { calendar.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 12))! }
