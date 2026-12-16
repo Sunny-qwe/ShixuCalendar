@@ -71,7 +71,10 @@ def main() -> None:
             for key in ('INFOPLIST_FILE', 'CODE_SIGN_ENTITLEMENTS'):
                 if key in settings:
                     assert (ROOT / settings[key]).is_file(), 'Missing configuration: ' + settings[key]
-                    with (ROOT / settings[key]).open('rb') as file: plistlib.load(file)
+                    with (ROOT / settings[key]).open('rb') as file: configuration = plistlib.load(file)
+                    if key == 'INFOPLIST_FILE':
+                        for required in ('CFBundleName', 'CFBundleIdentifier', 'CFBundleExecutable', 'CFBundlePackageType', 'CFBundleShortVersionString', 'CFBundleVersion'):
+                            assert isinstance(configuration.get(required), str) and configuration[required].strip(), f'Missing or empty {required}: {settings[key]}'
     embed = next(objects[i] for i in targets['ShixuCalendar']['buildPhases'] if objects[i]['isa'] == 'PBXCopyFilesBuildPhase')
     assert embed['dstSubfolderSpec'] == '13' and len(embed['files']) == 1
     embedded = objects[objects[embed['files'][0]]['fileRef']]
