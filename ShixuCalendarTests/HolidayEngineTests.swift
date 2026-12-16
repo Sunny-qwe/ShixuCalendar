@@ -14,15 +14,25 @@ final class HolidayEngineTests: XCTestCase {
         HolidayEngine.holidays(on: date(year, month, day), calendar: calendar())
     }
 
-    func testEveryYearSnapshotAndInternationalRulesAreInApplicationBundle() throws {
-        let catalog = try XCTUnwrap(HolidayEngine.catalog)
-        XCTAssertGreaterThanOrEqual(catalog.countries.count, 240)
-        XCTAssertGreaterThanOrEqual(catalog.subdivisionCount, 600)
-        XCTAssertGreaterThanOrEqual(HolidayEngine.internationalRules.count, 200)
-        for year in catalog.startYear...catalog.endYear {
-            XCTAssertTrue(HolidayEngine.hasSnapshot(for: year), "Missing bundled year: \(year)")
+    func testCommonHolidayDatesAreIncludedInApplicationBundle() throws {
+        struct DatedFestivals: Decodable {
+            let startYear: Int
+            let endYear: Int
+            let dates: [String: [String]]
         }
-        XCTAssertFalse(HolidayEngine.hasSnapshot(for: catalog.endYear + 1))
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "common-holidays", withExtension: "json"))
+        let catalog = try JSONDecoder().decode(DatedFestivals.self, from: Data(contentsOf: url))
+        XCTAssertEqual(catalog.startYear, 2020)
+        XCTAssertEqual(catalog.endYear, 2035)
+        for year in catalog.startYear...catalog.endYear {
+            let records = catalog.dates.filter { $0.key.hasPrefix("\(year)-") }.flatMap { $0.value }
+            XCTAssertEqual(records.sorted(), ["复活节", "清明节"].sorted(), "Missing dates for \(year)")
+        }
+        for (key, names) in catalog.dates {
+            let parts = key.split(separator: "-").map { Int($0)! }
+            let actual = holidays(parts[0], parts[1], parts[2]).map(\.name)
+            for name in names { XCTAssertTrue(actual.contains(name), "Missing \(name) on \(key)") }
+        }
     }
 
     func testLunarDateAndNewMoonMonthLabel() {
@@ -48,7 +58,7 @@ final class HolidayEngineTests: XCTestCase {
         let newYork = calendar("America/New_York")
         XCTAssertEqual(CalendarEngine.lunarText(for: instant, calendar: shanghai, fullDate: true), "正月初一")
         XCTAssertEqual(CalendarEngine.lunarText(for: instant, calendar: newYork, fullDate: true), "腊月廿九")
-        XCTAssertTrue(HolidayEngine.holidays(on: instant, calendar: shanghai).contains { $0.name == "春节" && $0.country == "CN" })
+        XCTAssertTrue(HolidayEngine.holidays(on: instant, calendar: shanghai).contains { $0.name == "春节" })
         XCTAssertTrue(HolidayEngine.holidays(on: instant, calendar: newYork).contains { $0.name == "除夕" })
         XCTAssertFalse(HolidayEngine.traditionalHolidays(on: instant, calendar: newYork).contains { $0.name == "春节" })
     }
@@ -59,44 +69,81 @@ final class HolidayEngineTests: XCTestCase {
         XCTAssertFalse(holidays(2026, 2, 15).contains { $0.name == "除夕" })
     }
 
+    func testFixedAndDatedFestivalsRespectSelectedZoneAcrossMidnight() {
+        let shanghai = calendar()
+        let newYork = calendar("America/New_York")
+        let formatter = ISO8601DateFormatter()
+        let christmas = formatter.date(from: "2026-12-24T18:00:00Z")!
+        XCTAssertEqual(HolidayEngine.holidays(on: christmas, calendar: shanghai).map(\.name), ["圣诞节"])
+        XCTAssertEqual(HolidayEngine.holidays(on: christmas, calendar: newYork).map(\.name), ["平安夜"])
+        let qingming = formatter.date(from: "2026-04-04T18:00:00Z")!
+        let names = HolidayEngine.holidays(on: qingming, calendar: shanghai).map(\.name)
+        XCTAssertTrue(names.contains("清明节"))
+        XCTAssertTrue(names.contains("复活节"))
+        XCTAssertFalse(HolidayEngine.holidays(on: qingming, calendar: newYork).contains { ["清明节", "复活节"].contains($0.name) })
+    }
+
     func testChineseTraditionalFestivalsAndNationalHoliday() {
         XCTAssertTrue(holidays(2026, 3, 3).contains { $0.name == "元宵节" })
-        XCTAssertTrue(holidays(2026, 4, 5).contains { $0.name == "清明节" && $0.country == "CN" })
+        XCTAssertTrue(holidays(2026, 4, 5).contains { $0.name == "清明节" })
         XCTAssertTrue(holidays(2026, 6, 19).contains { $0.name == "端午节" })
         XCTAssertTrue(holidays(2026, 9, 25).contains { $0.name == "中秋节" })
-        XCTAssertTrue(holidays(2026, 10, 1).contains { $0.name == "国庆节" && $0.country == "CN" })
+        XCTAssertTrue(holidays(2026, 10, 1).contains { $0.name == "国庆节" })
     }
 
-    func testForeignMovableHolidaysAndObservedDate() {
+    func testCommonMovableHolidaysUseTheirFestivalDates() {
+        XCTAssertTrue(holidays(2024, 4, 4).contains { $0.name == "清明节" })
+        XCTAssertTrue(holidays(2025, 4, 4).contains { $0.name == "清明节" })
+        XCTAssertFalse(holidays(2025, 4, 5).contains { $0.name == "清明节" })
         XCTAssertTrue(holidays(2026, 4, 5).contains { $0.name == "复活节" })
-        XCTAssertTrue(holidays(2026, 11, 26).contains { $0.name == "感恩节" && $0.country == "US" })
-        XCTAssertTrue(holidays(2026, 7, 4).contains { $0.name == "独立日" && $0.country == "US" })
-        XCTAssertTrue(holidays(2026, 7, 3).contains { $0.name == "独立日（补假）" && $0.country == "US" })
+        XCTAssertTrue(holidays(2027, 3, 28).contains { $0.name == "复活节" })
+        XCTAssertTrue(holidays(2026, 11, 26).contains { $0.name == "感恩节" })
+        XCTAssertFalse(holidays(2026, 11, 19).contains { $0.name == "感恩节" })
         XCTAssertTrue(holidays(2026, 5, 10).contains { $0.name == "母亲节" })
         XCTAssertTrue(holidays(2026, 6, 21).contains { $0.name == "父亲节" })
+        XCTAssertTrue(holidays(2027, 5, 9).contains { $0.name == "母亲节" })
+        XCTAssertTrue(holidays(2027, 6, 20).contains { $0.name == "父亲节" })
+        XCTAssertTrue(holidays(2027, 11, 25).contains { $0.name == "感恩节" })
     }
 
-    func testManyHolidaysOnOneDateStayDistinctAndCarryCountryAndRegion() {
+    func testChristmasAppearsOnceWithoutCountryVariants() {
         let christmas = holidays(2026, 12, 25)
-        XCTAssertGreaterThan(christmas.filter { $0.name == "圣诞节" }.count, 50)
+        XCTAssertEqual(christmas.map(\.name), ["圣诞节"])
         XCTAssertEqual(Set(christmas.map(\.id)).count, christmas.count)
-        let stateHoliday = holidays(2026, 2, 17).first { $0.country == "US" && $0.name == "Mardi Gras" }
-        XCTAssertEqual(stateHoliday?.regions, ["LA"])
     }
 
-    func testInternationalMovingDaysAndFiveYearInterval() {
-        XCTAssertTrue(holidays(2026, 9, 24).contains { $0.name == "世界海事日" })
-        XCTAssertFalse(holidays(2026, 9, 26).contains { $0.name == "世界海事日" })
-        XCTAssertTrue(holidays(2026, 10, 5).contains { $0.name == "世界人居日" })
-        XCTAssertTrue(holidays(2026, 11, 15).contains { $0.name == "世界道路交通事故受害者纪念日" })
-        XCTAssertTrue(holidays(2026, 11, 19).contains { $0.name == "世界哲学日" })
-        XCTAssertFalse(holidays(2026, 10, 20).contains { $0.name == "世界统计日" })
-        XCTAssertTrue(holidays(2030, 10, 20).contains { $0.name == "世界统计日" })
+    func testPublicHolidayBreaksDoNotRepeatTheFestivalName() {
+        XCTAssertTrue(holidays(2026, 1, 1).contains { $0.name == "元旦" })
+        XCTAssertTrue(holidays(2026, 5, 1).contains { $0.name == "劳动节" })
+        XCTAssertTrue(holidays(2026, 10, 1).contains { $0.name == "国庆节" })
+        XCTAssertFalse(holidays(2026, 1, 2).contains { $0.name == "元旦" })
+        XCTAssertFalse(holidays(2026, 5, 2).contains { $0.name == "劳动节" })
+        XCTAssertFalse(holidays(2026, 10, 2).contains { $0.name == "国庆节" })
     }
 
-    func testInternationalWeeksCoverEveryDayAndStopAtExclusiveEnd() {
-        for day in 4...10 { XCTAssertTrue(holidays(2026, 10, day).contains { $0.name.hasPrefix("世界空间周") }) }
-        XCTAssertFalse(holidays(2026, 10, 11).contains { $0.name.hasPrefix("世界空间周") })
+    func testUncommonInternationalAndRegionalHolidaysAreExcluded() {
+        for (month, day) in [(7, 3), (7, 4), (9, 24), (10, 5), (11, 19)] {
+            XCTAssertTrue(holidays(2026, month, day).isEmpty, "Unexpected holiday on \(month)-\(day)")
+        }
+        XCTAssertEqual(holidays(2026, 2, 17).map(\.name), ["春节"])
+    }
+
+    func testCommonFestivalListStaysSmallAndDeduplicatedAcrossYears() {
+        let civil = calendar()
+        for year in 2020...2035 {
+            var current = date(year, 1, 1)
+            let end = date(year + 1, 1, 1)
+            var count = 0
+            while current < end {
+                let records = HolidayEngine.holidays(on: current, calendar: civil)
+                XCTAssertEqual(Set(records.map(\.name)).count, records.count)
+                XCTAssertFalse(records.contains { ["上巳节", "寒衣节", "下元节", "世界海事日", "Mardi Gras", "独立日"].contains($0.name) })
+                count += records.count
+                current = civil.date(byAdding: .day, value: 1, to: current)!
+            }
+            XCTAssertGreaterThanOrEqual(count, 30, "Missing common festivals in \(year)")
+            XCTAssertLessThanOrEqual(count, 40, "Holiday list became too broad in \(year)")
+        }
     }
 
     @MainActor func testCalendarDefaultsRepairMissingKeysAndPreserveExplicitOptOut() {

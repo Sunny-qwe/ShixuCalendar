@@ -21,10 +21,6 @@
 		path = "ShixuCalendar/Services/VoiceInputService.swift";
 		sourceTree = "SOURCE_ROOT";
 	};
-	060B87214DE504A48A4ADE1F = {
-		isa = PBXBuildFile;
-		fileRef = 715CF864F830F64271588D27;
-	};
 	066A6E17562D1E2FB7DBC643 = {
 		isa = XCConfigurationList;
 		buildConfigurations = (
@@ -50,18 +46,6 @@
 		path = "ShixuWidgets/ShixuWidgets.swift";
 		sourceTree = "SOURCE_ROOT";
 	};
-	0C737E5894277064F7680024 = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2030.json";
-		sourceTree = "SOURCE_ROOT";
-	};
-	0CC67C9472A1B89972B74F85 = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2028.json";
-		sourceTree = "SOURCE_ROOT";
-	};
 	0E3F3234DB26DBDD81BED65F = {
 		isa = PBXBuildFile;
 		fileRef = 395931D6E505AACD98E94759;
@@ -83,7 +67,7 @@
 			INFOPLIST_FILE = "Config/Widget-Info.plist";
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-			MARKETING_VERSION = 1.0.2;
+			MARKETING_VERSION = 1.0.3;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.widgets";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -99,12 +83,6 @@
 	12500D297E46D785F7C87C50 = {
 		isa = PBXBuildFile;
 		fileRef = 367BB7673B641C4A9CF73C81;
-	};
-	14834B99CD8B14A27B5F6744 = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2027.json";
-		sourceTree = "SOURCE_ROOT";
 	};
 	18662C469E27F7E1F6458B17 = {
 		isa = PBXFileReference;
@@ -249,18 +227,6 @@
 		isa = PBXBuildFile;
 		fileRef = 7339025BCB2BC1E5B55D3DCF;
 	};
-	2F36BEA0179CC301EDF1CA14 = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2033.json";
-		sourceTree = "SOURCE_ROOT";
-	};
-	30279EA000E42A923D326CB4 = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2029.json";
-		sourceTree = "SOURCE_ROOT";
-	};
 	3142FAD4E3C7280C5105D900 = {
 		isa = XCBuildConfiguration;
 		buildSettings = {
@@ -272,7 +238,7 @@
 			GENERATE_INFOPLIST_FILE = YES;
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-			MARKETING_VERSION = 1.0.2;
+			MARKETING_VERSION = 1.0.3;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.tests";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -331,31 +297,9 @@
 		isa = PBXBuildFile;
 		fileRef = FA517C13F143A23C19B67897;
 	};
-	3C6F3933F49E56B966A8997E = {
-		isa = PBXBuildFile;
-		fileRef = 14834B99CD8B14A27B5F6744;
-	};
 	3FF88CE64F8F0DB76BEC1413 = {
 		isa = PBXBuildFile;
 		fileRef = 25CF4409F17097DC91A6A597;
-	};
-	40121AE0B796B1AD86443ACA = {
-		isa = PBXBuildFile;
-		fileRef = 67FD30CB1560E552C2BFADDE;
-	};
-	40A6950741FB935B8A06A372 = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2034.json";
-		sourceTree = "SOURCE_ROOT";
-	};
-	415C50AD0D82E1B52571FFED = {
-		isa = PBXBuildFile;
-		fileRef = F85C0B9345D637A51461F29B;
-	};
-	41B71B17F3C8114E29DB5529 = {
-		isa = PBXBuildFile;
-		fileRef = 30279EA000E42A923D326CB4;
 	};
 	4464EAD35969645E836FFB0A = {
 		isa = PBXFileReference;
@@ -394,7 +338,7 @@
 			INFOPLIST_FILE = "Config/App-Info.plist";
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-			MARKETING_VERSION = 1.0.2;
+			MARKETING_VERSION = 1.0.3;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -449,16 +393,6 @@
 		isa = PBXFileReference;
 		lastKnownFileType = sourcecode.swift;
 		path = "ShixuCalendar/Features/Settings/WelcomeView.swift";
-		sourceTree = "SOURCE_ROOT";
-	};
-	4D3B9AA8D02EB3B7E13E45EF = {
-		isa = PBXBuildFile;
-		fileRef = D3687AA97F5DDAD06C062F1E;
-	};
-	4FF6E7B080AAA931D69172F6 = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2023.json";
 		sourceTree = "SOURCE_ROOT";
 	};
 	50B2ECF2A5542F0F01038A69 = {
@@ -558,16 +492,6 @@
 		path = "ShixuCalendar/Core/AppSettings.swift";
 		sourceTree = "SOURCE_ROOT";
 	};
-	6797E5C7EBE0801C39D0A483 = {
-		isa = PBXBuildFile;
-		fileRef = 2F36BEA0179CC301EDF1CA14;
-	};
-	67FD30CB1560E552C2BFADDE = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2020.json";
-		sourceTree = "SOURCE_ROOT";
-	};
 	6AA86A36C8B8A3A68ED1C5AF = {
 		isa = XCBuildConfiguration;
 		buildSettings = {
@@ -578,7 +502,7 @@
 			GENERATE_INFOPLIST_FILE = YES;
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-			MARKETING_VERSION = 1.0.2;
+			MARKETING_VERSION = 1.0.3;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.uitests";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -633,7 +557,7 @@
 			INFOPLIST_FILE = "Config/App-Info.plist";
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-			MARKETING_VERSION = 1.0.2;
+			MARKETING_VERSION = 1.0.3;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -644,12 +568,6 @@
 			TARGETED_DEVICE_FAMILY = "1,2";
 		};
 		name = "Debug";
-	};
-	715CF864F830F64271588D27 = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/international-days.json";
-		sourceTree = "SOURCE_ROOT";
 	};
 	7339025BCB2BC1E5B55D3DCF = {
 		isa = PBXFileReference;
@@ -683,16 +601,6 @@
 		isa = PBXBuildFile;
 		fileRef = FB06E11B672AF932BDED5E08;
 	};
-	7EB89F44D7E08E87F829324C = {
-		isa = PBXBuildFile;
-		fileRef = E45CDEF4D804DA41AA532403;
-	};
-	7F2E5A5E3274A886DC361C0B = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2031.json";
-		sourceTree = "SOURCE_ROOT";
-	};
 	81DEE97176DC2CB0382317ED = {
 		isa = PBXFrameworksBuildPhase;
 		buildActionMask = 2147483647;
@@ -724,22 +632,10 @@
 		);
 		sourceTree = "<group>";
 	};
-	867C7CFABAB87796DA7A5701 = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2022.json";
-		sourceTree = "SOURCE_ROOT";
-	};
 	88653350A4136C95C7EDC0CE = {
 		isa = PBXFileReference;
 		lastKnownFileType = sourcecode.swift;
 		path = "ShixuCalendar/Features/Settings/RecentlyDeletedView.swift";
-		sourceTree = "SOURCE_ROOT";
-	};
-	89BE37AEB54CA4F3342D970A = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2026.json";
 		sourceTree = "SOURCE_ROOT";
 	};
 	8A6CA824F9C38524EFE446D3 = {
@@ -753,10 +649,6 @@
 		lastKnownFileType = sourcecode.swift;
 		path = "ShixuCalendarTests/HolidayEngineTests.swift";
 		sourceTree = "SOURCE_ROOT";
-	};
-	90B99531925028EBB288BA5D = {
-		isa = PBXBuildFile;
-		fileRef = 89BE37AEB54CA4F3342D970A;
 	};
 	9250C27D46461CB0FFC592D5 = {
 		isa = PBXFileReference;
@@ -841,6 +733,7 @@
 			926E2685C9A8EACBB0E02DF7,
 			5E30C119C513784B280E3734,
 			8A6CA824F9C38524EFE446D3,
+			A25AF141C9C997378C0E908A,
 			75E7C0C0B14262024A208B07,
 			7698F93C253C4CDEB003EBF6,
 			FA517C13F143A23C19B67897,
@@ -867,24 +760,7 @@
 			4D1E1F45E4ED852EC3D2BD6B,
 			BCE47D9E7B1D685823A7C2D0,
 			F3F8EAA0BA86EDDF5C41262A,
-			E33265C88D09F974D264220C,
-			715CF864F830F64271588D27,
-			67FD30CB1560E552C2BFADDE,
-			F85C0B9345D637A51461F29B,
-			867C7CFABAB87796DA7A5701,
-			4FF6E7B080AAA931D69172F6,
-			E45CDEF4D804DA41AA532403,
-			A8B69E0A895641423EB8C558,
-			89BE37AEB54CA4F3342D970A,
-			14834B99CD8B14A27B5F6744,
-			0CC67C9472A1B89972B74F85,
-			30279EA000E42A923D326CB4,
-			0C737E5894277064F7680024,
-			7F2E5A5E3274A886DC361C0B,
-			D3687AA97F5DDAD06C062F1E,
-			2F36BEA0179CC301EDF1CA14,
-			40A6950741FB935B8A06A372,
-			AC6C9EE9AD3964EFAE748790,
+			EEBC850AAF6E66E790B82F69,
 			4C40F780D27647D32A56CD50,
 			ECED191B890DEE1F42479E2A,
 			080C53C81963B7134F59497C,
@@ -925,7 +801,7 @@
 			GENERATE_INFOPLIST_FILE = YES;
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-			MARKETING_VERSION = 1.0.2;
+			MARKETING_VERSION = 1.0.3;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.uitests";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -954,6 +830,7 @@
 			C393A88202331A091CF00CED,
 			E760C7A9ECFC39E7E186F6A9,
 			B5E1EC9467F3B42333FFCBA4,
+			BCB99B881F0307E6EA0EF4CC,
 			D16B9B3CCA854E7B7C59FF20,
 			F047B224F6F918F3C7EDB3EC,
 			3ABCB0529FE459D7081C556D,
@@ -994,6 +871,12 @@
 		);
 		runOnlyForDeploymentPostprocessing = 0;
 	};
+	A25AF141C9C997378C0E908A = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Calendar/FloatingTabBar.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
 	A49D8A9A012BCF8E4552FBA2 = {
 		isa = PBXFileReference;
 		lastKnownFileType = sourcecode.swift;
@@ -1020,12 +903,6 @@
 		isa = PBXFileReference;
 		lastKnownFileType = text.plist.xml;
 		path = "Config/Widget-Info.plist";
-		sourceTree = "SOURCE_ROOT";
-	};
-	A8B69E0A895641423EB8C558 = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2025.json";
 		sourceTree = "SOURCE_ROOT";
 	};
 	A8F25F3336EF262C73ED6836 = {
@@ -1069,7 +946,7 @@
 			GENERATE_INFOPLIST_FILE = YES;
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
-			MARKETING_VERSION = 1.0.2;
+			MARKETING_VERSION = 1.0.3;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.tests";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -1081,12 +958,6 @@
 			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShixuCalendar.app/ShixuCalendar";
 		};
 		name = "Debug";
-	};
-	AC6C9EE9AD3964EFAE748790 = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2035.json";
-		sourceTree = "SOURCE_ROOT";
 	};
 	ADA68C817959E937EDE77232 = {
 		isa = PBXBuildFile;
@@ -1121,10 +992,6 @@
 		files = (
 		);
 		runOnlyForDeploymentPostprocessing = 0;
-	};
-	B119ED90F9819632AD7BE83C = {
-		isa = PBXBuildFile;
-		fileRef = 0CC67C9472A1B89972B74F85;
 	};
 	B3A5FF4957A4A57F397FD47C = {
 		isa = XCConfigurationList;
@@ -1173,6 +1040,10 @@
 		isa = PBXBuildFile;
 		fileRef = F3F8EAA0BA86EDDF5C41262A;
 	};
+	BCB99B881F0307E6EA0EF4CC = {
+		isa = PBXBuildFile;
+		fileRef = A25AF141C9C997378C0E908A;
+	};
 	BCE47D9E7B1D685823A7C2D0 = {
 		isa = PBXFileReference;
 		lastKnownFileType = folder.assetcatalog;
@@ -1184,10 +1055,6 @@
 		lastKnownFileType = sourcecode.swift;
 		path = "ShixuCalendar/Services/DataBackup.swift";
 		sourceTree = "SOURCE_ROOT";
-	};
-	BE87F2CC3B94A6979A3B4338 = {
-		isa = PBXBuildFile;
-		fileRef = 867C7CFABAB87796DA7A5701;
 	};
 	C0C977B94BDE8F65BED1EA92 = {
 		isa = PBXFileReference;
@@ -1202,10 +1069,6 @@
 		);
 		name = "ShixuWidgets";
 		sourceTree = "<group>";
-	};
-	C23B62412B64F3519F69035E = {
-		isa = PBXBuildFile;
-		fileRef = 40A6950741FB935B8A06A372;
 	};
 	C320356D56F7F71C950897A1 = {
 		isa = PBXBuildFile;
@@ -1277,10 +1140,6 @@
 		);
 		runOnlyForDeploymentPostprocessing = 0;
 	};
-	CDA320BD1031FEF7AF8F7B9F = {
-		isa = PBXBuildFile;
-		fileRef = 7F2E5A5E3274A886DC361C0B;
-	};
 	CE9D0D2E959EE25478394D82 = {
 		isa = PBXBuildFile;
 		fileRef = 4464EAD35969645E836FFB0A;
@@ -1305,20 +1164,6 @@
 		isa = PBXBuildFile;
 		fileRef = 08F0FBCDCD56AFAEB2AC5992;
 	};
-	D2A533ADB75E607C00D277A9 = {
-		isa = PBXBuildFile;
-		fileRef = 0C737E5894277064F7680024;
-	};
-	D31B7107B3A02255EDD5EF27 = {
-		isa = PBXBuildFile;
-		fileRef = 4FF6E7B080AAA931D69172F6;
-	};
-	D3687AA97F5DDAD06C062F1E = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2032.json";
-		sourceTree = "SOURCE_ROOT";
-	};
 	D40D659515FC2B8D7624EB41 = {
 		isa = PBXFileReference;
 		lastKnownFileType = sourcecode.swift;
@@ -1337,25 +1182,8 @@
 		files = (
 			B4F5C133D303C9B830EB14BF,
 			F26B0904BC8ECF33C56D146D,
-			E84790D0D6F94D1D8B8A7C83,
+			DCB9D11D4E1FFA4EB04F002A,
 			BC993F7D3EB994EB31E5D5BC,
-			060B87214DE504A48A4ADE1F,
-			40121AE0B796B1AD86443ACA,
-			415C50AD0D82E1B52571FFED,
-			BE87F2CC3B94A6979A3B4338,
-			D31B7107B3A02255EDD5EF27,
-			7EB89F44D7E08E87F829324C,
-			EA75F7D9DE79EB83B4A9A733,
-			90B99531925028EBB288BA5D,
-			3C6F3933F49E56B966A8997E,
-			B119ED90F9819632AD7BE83C,
-			41B71B17F3C8114E29DB5529,
-			D2A533ADB75E607C00D277A9,
-			CDA320BD1031FEF7AF8F7B9F,
-			4D3B9AA8D02EB3B7E13E45EF,
-			6797E5C7EBE0801C39D0A483,
-			C23B62412B64F3519F69035E,
-			ED000894835EDD30BCA909C1,
 		);
 		runOnlyForDeploymentPostprocessing = 0;
 	};
@@ -1390,6 +1218,10 @@
 		};
 		name = "Release";
 	};
+	DCB9D11D4E1FFA4EB04F002A = {
+		isa = PBXBuildFile;
+		fileRef = EEBC850AAF6E66E790B82F69;
+	};
 	DED9C27355BFF0CCBC6D64B0 = {
 		isa = PBXSourcesBuildPhase;
 		buildActionMask = 2147483647;
@@ -1401,12 +1233,6 @@
 	DFFD2F6E7BB1E5C6FF5E8841 = {
 		isa = PBXBuildFile;
 		fileRef = 8204075E448982D14D90D26F;
-	};
-	E33265C88D09F974D264220C = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/holiday-catalog.json";
-		sourceTree = "SOURCE_ROOT";
 	};
 	E41607C7DCA817F6FCD463CE = {
 		isa = PBXNativeTarget;
@@ -1426,33 +1252,15 @@
 		productReference = 32C5431F7C52AA99E1C2DAD6;
 		productType = "com.apple.product-type.bundle.unit-test";
 	};
-	E45CDEF4D804DA41AA532403 = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2024.json";
-		sourceTree = "SOURCE_ROOT";
-	};
 	E760C7A9ECFC39E7E186F6A9 = {
 		isa = PBXBuildFile;
 		fileRef = 5E30C119C513784B280E3734;
-	};
-	E84790D0D6F94D1D8B8A7C83 = {
-		isa = PBXBuildFile;
-		fileRef = E33265C88D09F974D264220C;
-	};
-	EA75F7D9DE79EB83B4A9A733 = {
-		isa = PBXBuildFile;
-		fileRef = A8B69E0A895641423EB8C558;
 	};
 	ECED191B890DEE1F42479E2A = {
 		isa = PBXFileReference;
 		lastKnownFileType = sourcecode.swift;
 		path = "ShixuCalendar/Services/AttachmentStore.swift";
 		sourceTree = "SOURCE_ROOT";
-	};
-	ED000894835EDD30BCA909C1 = {
-		isa = PBXBuildFile;
-		fileRef = AC6C9EE9AD3964EFAE748790;
 	};
 	ED5958145EBFB7A886A1E919 = {
 		isa = XCBuildConfiguration;
@@ -1467,7 +1275,7 @@
 			INFOPLIST_FILE = "Config/Widget-Info.plist";
 			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-			MARKETING_VERSION = 1.0.2;
+			MARKETING_VERSION = 1.0.3;
 			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.widgets";
 			PRODUCT_NAME = "$(TARGET_NAME)";
 			SDKROOT = "iphoneos";
@@ -1486,6 +1294,12 @@
 		proxyType = 1;
 		remoteGlobalIDString = 1E72ECF69759AE172201D8C7;
 		remoteInfo = "ShixuCalendar";
+	};
+	EEBC850AAF6E66E790B82F69 = {
+		isa = PBXFileReference;
+		lastKnownFileType = text.json;
+		path = "ShixuCalendar/Resources/Holidays/common-holidays.json";
+		sourceTree = "SOURCE_ROOT";
 	};
 	EF4E5663DC5AD569D8B8FED0 = {
 		isa = PBXBuildFile;
@@ -1534,12 +1348,6 @@
 	F5BFD0B2555194A928C05139 = {
 		isa = PBXBuildFile;
 		fileRef = 2AE981C3949AFC61A4D5123A;
-	};
-	F85C0B9345D637A51461F29B = {
-		isa = PBXFileReference;
-		lastKnownFileType = text.json;
-		path = "ShixuCalendar/Resources/Holidays/world-holidays-2021.json";
-		sourceTree = "SOURCE_ROOT";
 	};
 	FA4D19D4FA1379D651E846A8 = {
 		isa = PBXTargetDependency;

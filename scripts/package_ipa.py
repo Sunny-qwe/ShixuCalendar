@@ -38,7 +38,13 @@ def main():
         bundled = app / source.name
         assert bundled.is_file(), 'Holiday resource missing from device app: ' + source.name
         assert hashlib.sha256(bundled.read_bytes()).digest() == hashlib.sha256(source.read_bytes()).digest(), 'Holiday resource differs from source: ' + source.name
-    holiday_catalog = json.loads((app / 'holiday-catalog.json').read_text(encoding='utf-8'))
+    holiday_catalog = json.loads((app / 'common-holidays.json').read_text(encoding='utf-8'))
+    assert holiday_catalog['schemaVersion'] == 1, 'Unsupported common holiday resource schema'
+    assert not list(app.glob('world-holidays-*.json')), 'Obsolete worldwide holiday resources remain in the app'
+    assert not (app / 'international-days.json').exists(), 'Obsolete international observances remain in the app'
+    holiday_names = set(holiday_catalog['fixed'].values()) | set(holiday_catalog['lunar'].values()) | {'除夕'}
+    holiday_names.update(rule['name'] for rule in holiday_catalog['weekdays'])
+    holiday_names.update(name for names in holiday_catalog['dates'].values() for name in names)
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='shixu-ipa-') as directory:
         payload = Path(directory) / 'Payload'
@@ -58,7 +64,8 @@ def main():
         'cloudkit': False, 'widgets': False, 'physical_device_install_tested': False,
         'holiday_resources_verified': len(holiday_files),
         'holiday_years': [holiday_catalog['startYear'], holiday_catalog['endYear']],
-        'holiday_countries': len(holiday_catalog['countries']),
+        'holiday_names': len(holiday_names),
+        'holiday_dated_entries': sum(len(names) for names in holiday_catalog['dates'].values()),
         'commit': os.environ.get('GITHUB_SHA', ''),
         'xcode': subprocess.check_output(['xcodebuild', '-version'], text=True).strip(),
     }

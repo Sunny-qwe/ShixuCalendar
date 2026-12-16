@@ -18,6 +18,7 @@ struct CalendarHomeView: View {
     @State private var gridWidth: CGFloat = 0
     @State private var rangeStart: Date?
     @State private var rangeEnd: Date?
+    @State private var keyboardIsVisible = false
     @Environment(\.scenePhase) private var scenePhase
 
     private var events: [CalendarEvent] { storedEvents.filter { event in event.deletedAt == nil && !(folders.first { $0.id == event.calendarID }.map { !$0.isVisible } ?? false) } }
@@ -33,7 +34,9 @@ struct CalendarHomeView: View {
         NavigationStack {
             tabContent.frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background { AppBackground() }
-                .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if !keyboardIsVisible { bottomBar }
+                }
                 .toolbar(.hidden, for: .navigationBar)
                 .sheet(item: $nav.presentation, onDismiss: { nav.pendingDueDate = nil; WidgetBridge.update(context: context) }) { destination in sheet(for: destination) }
                 .sheet(isPresented: $creatingTask) { quickTaskSheet }
@@ -52,6 +55,8 @@ struct CalendarHomeView: View {
                 .onChange(of: nav.selectedDate) { _, _ in WidgetBridge.update(context: context) }
                 .onChange(of: settings.timeZoneID) { _, _ in nav.selectedDate = settings.calendar.startOfDay(for: nav.selectedDate); Task { await NotificationService.shared.reschedule(context: context) }; WidgetBridge.update(context: context) }
                 .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in nav.selectedDate = settings.calendar.startOfDay(for: .now); Task { await NotificationService.shared.reschedule(context: context) }; WidgetBridge.update(context: context) }
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboardIsVisible = true }
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboardIsVisible = false }
         }
         .tint(settings.accent)
         .environment(nav)
@@ -96,7 +101,7 @@ struct CalendarHomeView: View {
                     Button("跳转到日期", systemImage: "calendar") { jumpingToDate = true }
                     Button("回到今天", systemImage: "arrow.uturn.backward") { nav.selectedDate = settings.calendar.startOfDay(for: .now) }
                     Toggle("显示农历", isOn: $settings.showLunar)
-                    Toggle("显示中国与世界节日", isOn: $settings.showHolidays)
+                    Toggle("显示节日", isOn: $settings.showHolidays)
                     Button("上一年", systemImage: "chevron.left.2") { nav.changeDate(by: .year, amount: -1) }
                     ForEach(Array(CalendarViewMode.allCases), id: \.id) { mode in Button(mode.rawValue + "视图") { nav.mode = mode; nav.tab = mode == .month ? .calendar : .views } }
                 } label: { HStack(spacing: 6) { Text(settings.calendarText(nav.selectedDate, format: "yyyy年M月")).font(.system(size: 18, weight: .bold)); Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold)) }.foregroundStyle(.primary) }
@@ -212,16 +217,10 @@ struct CalendarHomeView: View {
     }
 
     private var bottomBar: some View {
-        HStack(spacing: 0) {
-            tabButton(.calendar, title: "日历", symbol: "calendar")
-            tabButton(.tasks, title: "待办", symbol: "checkmark.circle")
-            tabButton(.views, title: "视图", symbol: "square.grid.2x2")
-            tabButton(.profile, title: "我的", symbol: "person")
-        }.padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 2).background(.regularMaterial).overlay(alignment: .top) { Rectangle().fill(Color.primary.opacity(0.035)).frame(height: 0.5) }
-    }
-
-    private func tabButton(_ tab: MainTab, title: String, symbol: String) -> some View {
-        Button { nav.tab = tab; if tab == .views && nav.mode == .month { nav.mode = .week } } label: { VStack(spacing: 3) { Image(systemName: nav.tab == tab && symbol != "calendar" ? symbol + ".fill" : symbol).font(.system(size: 18, weight: .regular)); Text(title).font(.system(size: 10, weight: nav.tab == tab ? .semibold : .regular)) }.foregroundStyle(nav.tab == tab ? settings.accent : Palette.muted).frame(maxWidth: .infinity).frame(height: 40).contentShape(Rectangle()) }.buttonStyle(.plain).accessibilityIdentifier("tab.\(tab)")
+        FloatingTabBar(selection: Binding(get: { nav.tab }, set: { tab in
+            nav.tab = tab
+            if tab == .views && nav.mode == .month { nav.mode = .week }
+        }))
     }
 
     @ViewBuilder private func sheet(for destination: SheetDestination) -> some View {

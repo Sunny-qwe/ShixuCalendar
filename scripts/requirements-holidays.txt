@@ -1,2 +1,1 @@
 holidays==0.111
-beautifulsoup4==4.15.0
