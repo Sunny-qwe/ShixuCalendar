@@ -1,0 +1,80 @@
+# 时序 Calendar · iOS 原生工程
+
+根据用户提供的需求文档和拼版原型实现，使用 SwiftUI、SwiftData、UserNotifications、EventKit、MapKit、CloudKit 与 WidgetKit。最低 iOS 17；包含 App、小组件扩展和 XCTest 三个 target，没有第三方运行时依赖。
+
+**交付状态：原生源码和 Xcode 工程已提供。当前 Windows 环境未执行 Apple SDK 编译、XCTest、模拟器或真机测试，不能据此认定已可安装、所有功能验收通过或 UI 达到逐像素一致。** 具体覆盖与剩余差距见 [功能清单](docs/FEATURES.md)。
+
+## 在 Mac 打开
+
+1. 将整个目录复制到安装完整 Xcode 16 或更新版本的 Mac。
+2. 打开 `ShixuCalendar.xcodeproj`，选择 `ShixuCalendar` scheme 和已安装的 iPhone 模拟器。无需 CocoaPods、XcodeGen 或下载 Swift Package。
+3. 先运行 `bash scripts/verify_on_macos.sh`，进行 App/Widget 构建和单元测试；也可在 Xcode 使用 Command-R / Command-U。
+4. 首次启动写入可删除的示例日程、任务与习惯，时间按首次启动当天生成。天气、通知、通讯录、日历、麦克风与 iCloud 均有主动开启入口。
+
+Windows 不能使用 Xcode 打开和构建此原生工程。目录不包含签名 IPA 或 TestFlight 发布。
+
+## 页面入口
+
+保留原图四个底栏：**日历 / 待办 / 视图 / 我的**。需求文档建议的专注和统计，通过「我的」和效率模块内部导航进入。
+
+- **日历**：月历、天气、当天事件；点月份跳转日期/切换视图，长按日期创建，长按后拖过日期可创建连续全天安排。
+- **待办**：当日日程、智能清单、自定义清单、子任务、批量操作、拖动排序和任务转日程。
+- **视图**：日、周、月、年；更多菜单进入议程、综合时间线及 2/3/4/5/7 天视图。时间轴长按拖动事件、拖动底部把手调整时长。
+- **我的**：主题、日历与订阅、通知、专注、习惯、目标项目、统计、生日倒计时、通讯录导入、共享、备份和最近删除。
+
+新建日程的「更多设置」包括时区、参与人、标签、隐私、附件等。中文自然语言与离线听写先填入可检查的表单，点击保存才创建记录。「智能计划」使用本机规则寻找空档和拆解任务，无生成式 AI 服务调用。
+
+## 真机签名与系统服务
+
+在 Xcode 为 App 和 Widget 选择你的 Developer Team，并按 Apple 账号下的实际标识修改：
+
+| 项目 | 工程默认值 |
+| --- | --- |
+| App Bundle ID | `com.shixu.calendar` |
+| Widget Bundle ID | `com.shixu.calendar.widgets` |
+| App Group | `group.com.shixu.calendar` |
+| iCloud container | `iCloud.com.shixu.calendar` |
+
+修改 App Group 时同步修改两个 entitlements、`WidgetBridge.swift` 与 `ShixuWidgets.swift`；修改 CloudKit 容器时同步修改 App entitlements、`Models.swift`、`SharingService.swift` 和 `DataManagementView.swift`。开启 App Groups 与 iCloud/CloudKit capabilities。个人云同步默认关闭，开启后按界面提示重启。核心日历可离线使用。
+
+共享使用 CloudKit 私人邀请，按系统界面设置查看或编辑权限，支持撤销。自定义 record type 为 `ShixuCalendar`，字段 `name` / `color` / `calendarID` / `ics` / `modifiedAt`，查询需要 `recordName` 索引；在开发环境验证后再部署 production schema。共享采用**手动发布和刷新快照**，并发版本会阻止直接覆盖并保留本地副本；没有团队实时推送。附件文件目前通过完整 JSON 备份迁移，尚未跨设备自动同步。
+
+节假日订阅接受用户提供的 HTTPS ICS 地址，添加后可手动刷新。工程没有捆绑未经验证的节假日源或伪天气。
+
+## 工程结构
+
+```text
+ShixuCalendar/
+  Core/                 模型、设置、日期引擎、设计系统、共享组件
+  Features/
+    Calendar/           月历与多视图
+    Events/             日程表单、详情、搜索、导入、语音
+    Productivity/       任务、习惯、目标、专注、统计、本机规划
+    Settings/           权限、主题、多日历、订阅、共享与数据
+  Services/             通知、天气、语音、ICS、备份、共享
+  Shared/               App 与 Widget 共用的快照结构
+  Resources/            图标、壁纸、头像和隐私清单
+ShixuWidgets/           主屏幕与锁屏小组件
+ShixuCalendarTests/     关键业务 XCTest 源码
+Config/                Info.plist、entitlements
+scripts/               工程生成、PBX 结构校验、macOS 构建测试
+tools/                 美术资源生成和 Swift 语法校验
+docs/                  功能、数据库、验收及原始参考
+```
+
+## 静态校验与重新生成
+
+交付中已包含生成好的资源与 `.xcodeproj`，普通打开无需 Python。增加 Swift 文件后重新生成工程：
+
+```powershell
+python scripts/generate_project.py
+python scripts/validate_project.py
+python -m pip install --target tools/vendor -r tools/requirements-validation.txt
+python tools/validate_project.py
+```
+
+工程生成脚本会重写项目配置，包括默认 Bundle ID 和空 Developer Team；真机签名配置应在生成之后设置。它保留 `xcuserdata`。语法解析与工程结构校验不能替代 Xcode 类型检查、构建或运行测试。
+
+需要重新制作资源时安装 Pillow 并运行 `python tools/generate_art.py`。脚本优先从 `docs/reference/prototype-original.jpg` 裁切用户提供的头像、壁纸和品牌图；拼版缩略图放大不能恢复细节。
+
+进一步说明：[功能清单](docs/FEATURES.md) · [数据库](docs/DATABASE.md) · [测试与验收](docs/TESTING.md) · [UI 对照](docs/UI_REFERENCE.md)

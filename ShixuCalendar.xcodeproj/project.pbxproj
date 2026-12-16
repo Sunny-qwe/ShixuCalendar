@@ -1,0 +1,1185 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+	011F0C5E0A419EC1CAA57C13 = {
+		isa = PBXBuildFile;
+		fileRef = 2A42B3263F3778FF83E6DC8D;
+	};
+	038D23AB3FD4F9EA488929DD = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Services/VoiceInputService.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	066A6E17562D1E2FB7DBC643 = {
+		isa = XCConfigurationList;
+		buildConfigurations = (
+			AC4C3B911628A4E317013E0C,
+			3142FAD4E3C7280C5105D900,
+		);
+		defaultConfigurationIsVisible = 0;
+		defaultConfigurationName = "Release";
+	};
+	080C53C81963B7134F59497C = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Services/CalendarSubscriptionService.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	08EB4F16B2F8414BF21B6F15 = {
+		isa = PBXBuildFile;
+		fileRef = 5B6527F5AB3DEE220732C1EE;
+	};
+	08F0FBCDCD56AFAEB2AC5992 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuWidgets/ShixuWidgets.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	0E3F3234DB26DBDD81BED65F = {
+		isa = PBXBuildFile;
+		fileRef = 395931D6E505AACD98E94759;
+	};
+	0F94C070CD671BD7C33F904C = {
+		isa = PBXBuildFile;
+		fileRef = A49D8A9A012BCF8E4552FBA2;
+	};
+	113E9D46E57C8E4648A37DC0 = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			APPLICATION_EXTENSION_API_ONLY = YES;
+			CODE_SIGN_ENTITLEMENTS = "Config/ShixuWidgets.entitlements";
+			CODE_SIGN_STYLE = "Automatic";
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			ENABLE_USER_SCRIPT_SANDBOXING = YES;
+			GENERATE_INFOPLIST_FILE = NO;
+			INFOPLIST_FILE = "Config/Widget-Info.plist";
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+			MARKETING_VERSION = 1.0.0;
+			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.widgets";
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = "iphoneos";
+			SKIP_INSTALL = YES;
+			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			SUPPORTS_MACCATALYST = NO;
+			SWIFT_EMIT_LOC_STRINGS = YES;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+		};
+		name = "Release";
+	};
+	12500D297E46D785F7C87C50 = {
+		isa = PBXBuildFile;
+		fileRef = 367BB7673B641C4A9CF73C81;
+	};
+	18662C469E27F7E1F6458B17 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Settings/DataManagementView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	1898A3754B127C1AFC992E6A = {
+		isa = PBXBuildFile;
+		fileRef = 6AF345333BEEB3F5E96AB497;
+	};
+	19EA6EB391B857C64C3BC614 = {
+		isa = PBXBuildFile;
+		fileRef = 2B9DDA38B96E356B5CBB9AC4;
+	};
+	1E72ECF69759AE172201D8C7 = {
+		isa = PBXNativeTarget;
+		buildConfigurationList = 44AC9870381BF704C4804D93;
+		buildPhases = (
+			A13A0192E796C916574F567C,
+			2D09F0D6F1384184C33F0FC5,
+			D8938F7B7B7B11ADA586C16F,
+			352F994A04C355AECB758D6C,
+		);
+		buildRules = (
+		);
+		dependencies = (
+			5582A28195DDBD74BD11A78A,
+		);
+		name = "ShixuCalendar";
+		productName = "ShixuCalendar";
+		productReference = FBC1711E15C8F0AF2B707FD6;
+		productType = "com.apple.product-type.application";
+	};
+	21AA90E6EF5BDA86B9F57BC6 = {
+		isa = PBXBuildFile;
+		fileRef = F0278A4A98506CFD5F92780C;
+	};
+	24539C072E74E2CC10027343 = {
+		isa = PBXGroup;
+		children = (
+			284250D6345660448B298C8F,
+			6B1F3CD45B79D6234FE5FB07,
+			9302EC54507A112E1C35B900,
+			A768A605A785439B8942EBC9,
+		);
+		name = "Config";
+		sourceTree = "<group>";
+	};
+	245855580548E1AC89A326C6 = {
+		isa = PBXFileReference;
+		explicitFileType = wrapper.app-extension;
+		includeInIndex = 0;
+		path = "ShixuWidgets.appex";
+		sourceTree = "BUILT_PRODUCTS_DIR";
+	};
+	24C6A758F3B7CE28F19B55A6 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Productivity/ImportantDatesView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	255ED8580C783706E21530EC = {
+		isa = PBXContainerItemProxy;
+		containerPortal = 964C8F615D13B6E9B1E83590;
+		proxyType = 1;
+		remoteGlobalIDString = CBEBE2F857E5AC8593B5C311;
+		remoteInfo = "ShixuWidgets";
+	};
+	25CF4409F17097DC91A6A597 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Core/DataStore.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	25E3E691780BB10A8C46AAEB = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendarTests/CalendarEngineTests.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	265F6520FD3E4D2FDEEFDEA1 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Settings/NotificationViews.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	27025523D88BF01E4B9F8017 = {
+		isa = PBXBuildFile;
+		fileRef = 518EDDD6588704248793A37F;
+	};
+	284250D6345660448B298C8F = {
+		isa = PBXFileReference;
+		lastKnownFileType = text.plist.xml;
+		path = "Config/App-Info.plist";
+		sourceTree = "SOURCE_ROOT";
+	};
+	290E6F22FEAA8085A3A847B9 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Core/DesignSystem.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	2A42B3263F3778FF83E6DC8D = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Productivity/OfflinePlanningView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	2AE981C3949AFC61A4D5123A = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Settings/LocationPickerView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	2B9DDA38B96E356B5CBB9AC4 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Shared/WidgetSnapshot.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	2D09F0D6F1384184C33F0FC5 = {
+		isa = PBXFrameworksBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+	2D59144CF014A92D2A821CC1 = {
+		isa = PBXBuildFile;
+		fileRef = 7339025BCB2BC1E5B55D3DCF;
+	};
+	3142FAD4E3C7280C5105D900 = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			BUNDLE_LOADER = "$(TEST_HOST)";
+			CODE_SIGN_STYLE = "Automatic";
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			ENABLE_USER_SCRIPT_SANDBOXING = YES;
+			GENERATE_INFOPLIST_FILE = YES;
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+			MARKETING_VERSION = 1.0.0;
+			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.tests";
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = "iphoneos";
+			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			SUPPORTS_MACCATALYST = NO;
+			SWIFT_EMIT_LOC_STRINGS = YES;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShixuCalendar.app/ShixuCalendar";
+		};
+		name = "Release";
+	};
+	32266709B2C71C0E26405418 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Settings/CalendarSubscriptionsView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	32C5431F7C52AA99E1C2DAD6 = {
+		isa = PBXFileReference;
+		explicitFileType = wrapper.cfbundle;
+		includeInIndex = 0;
+		path = "ShixuCalendarTests.xctest";
+		sourceTree = "BUILT_PRODUCTS_DIR";
+	};
+	352F994A04C355AECB758D6C = {
+		isa = PBXCopyFilesBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+			FCDBF6D9F7FD8A7E28E93C1C,
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+		dstPath = "";
+		dstSubfolderSpec = 13;
+		name = "Embed App Extensions";
+	};
+	367BB7673B641C4A9CF73C81 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Services/SharingService.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	395931D6E505AACD98E94759 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Services/ICSService.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	3ABCB0529FE459D7081C556D = {
+		isa = PBXBuildFile;
+		fileRef = FA517C13F143A23C19B67897;
+	};
+	3FF88CE64F8F0DB76BEC1413 = {
+		isa = PBXBuildFile;
+		fileRef = 25CF4409F17097DC91A6A597;
+	};
+	4464EAD35969645E836FFB0A = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Settings/SettingsView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	44928C0884D4F4432722E3DE = {
+		isa = PBXBuildFile;
+		fileRef = ECED191B890DEE1F42479E2A;
+	};
+	44AC9870381BF704C4804D93 = {
+		isa = XCConfigurationList;
+		buildConfigurations = (
+			71001A2EE8D91467E2C87C52,
+			46491E5745D534F34541548F,
+		);
+		defaultConfigurationIsVisible = 0;
+		defaultConfigurationName = "Release";
+	};
+	4526D182DAC3527054CED199 = {
+		isa = PBXBuildFile;
+		fileRef = 88653350A4136C95C7EDC0CE;
+	};
+	46491E5745D534F34541548F = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+			ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
+			CODE_SIGN_ENTITLEMENTS = "Config/ShixuCalendar.entitlements";
+			CODE_SIGN_STYLE = "Automatic";
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			ENABLE_USER_SCRIPT_SANDBOXING = YES;
+			GENERATE_INFOPLIST_FILE = NO;
+			INFOPLIST_FILE = "Config/App-Info.plist";
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			MARKETING_VERSION = 1.0.0;
+			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar";
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = "iphoneos";
+			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			SUPPORTS_MACCATALYST = NO;
+			SWIFT_EMIT_LOC_STRINGS = YES;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+		};
+		name = "Release";
+	};
+	46A6BC14575E1DC6B397209E = {
+		isa = PBXResourcesBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+	478062EE1DC35C4275D7923B = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Services/WidgetBridge.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	47B56FA85FBA94FAA39ED2FC = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Settings/ProfileView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	4AE7047B0B5E34D8238EC97E = {
+		isa = PBXGroup;
+		children = (
+			25E3E691780BB10A8C46AAEB,
+			D04F4AA5F5298795EBCF3AF8,
+			9BF710D83C357D98010F1C13,
+			81FC6B87DD8EC504619AE3B1,
+			766F60B2FD0F79AB34D7E02C,
+			518EDDD6588704248793A37F,
+		);
+		name = "ShixuCalendarTests";
+		sourceTree = "<group>";
+	};
+	4C40F780D27647D32A56CD50 = {
+		isa = PBXFileReference;
+		lastKnownFileType = text.xml;
+		path = "ShixuCalendar/Resources/PrivacyInfo.xcprivacy";
+		sourceTree = "SOURCE_ROOT";
+	};
+	4D1E1F45E4ED852EC3D2BD6B = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Settings/WelcomeView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	50B2ECF2A5542F0F01038A69 = {
+		isa = PBXBuildFile;
+		fileRef = 265F6520FD3E4D2FDEEFDEA1;
+	};
+	5166501E8C222CEA6913BC64 = {
+		isa = PBXBuildFile;
+		fileRef = 81FC6B87DD8EC504619AE3B1;
+	};
+	51815B71314CD9A00A6D13D5 = {
+		isa = PBXBuildFile;
+		fileRef = B68249506D7CE504964D29AF;
+	};
+	5184AE1371830719B0FDC9E3 = {
+		isa = PBXSourcesBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+			D217A16F5EF11FF23B6CA02B,
+			19EA6EB391B857C64C3BC614,
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+	518EDDD6588704248793A37F = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendarTests/SystemServicesTests.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	5378D4B182088FE9D1F283FC = {
+		isa = PBXBuildFile;
+		fileRef = 63BFD8BC03915FE99456E4F2;
+	};
+	544176F2EA51C5DDCF5E2118 = {
+		isa = PBXBuildFile;
+		fileRef = 038D23AB3FD4F9EA488929DD;
+	};
+	54D63E8DD5B956AA17B604C5 = {
+		isa = PBXBuildFile;
+		fileRef = 25E3E691780BB10A8C46AAEB;
+	};
+	555B5E9DBF0D38CE3FBCD312 = {
+		isa = PBXBuildFile;
+		fileRef = 24C6A758F3B7CE28F19B55A6;
+	};
+	5582A28195DDBD74BD11A78A = {
+		isa = PBXTargetDependency;
+		target = CBEBE2F857E5AC8593B5C311;
+		targetProxy = 255ED8580C783706E21530EC;
+	};
+	57E73A75ED8794FB4DDA8370 = {
+		isa = PBXBuildFile;
+		fileRef = AC0B17F05A2C5E46BEFC6F03;
+	};
+	5B6527F5AB3DEE220732C1EE = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Services/NaturalLanguageParser.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	5C0E11772371ACDD87FF6866 = {
+		isa = PBXBuildFile;
+		fileRef = CBF2DE2EB1905F05FD257D7F;
+	};
+	5E30C119C513784B280E3734 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Calendar/CalendarHomeView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	5FC51B47F15580CC3613CF85 = {
+		isa = PBXBuildFile;
+		fileRef = F157D58504ED45DC594583B0;
+	};
+	6292B71AB255F3E858299888 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Services/WeatherService.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	63BFD8BC03915FE99456E4F2 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Productivity/HabitsView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	65500B665082281457524596 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Core/AppSettings.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	6AEC6484D384FF1DC4E26678 = {
+		isa = PBXBuildFile;
+		fileRef = F3C782063AFCDDDFE123D60F;
+	};
+	6AF345333BEEB3F5E96AB497 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Settings/ContactBirthdayImportView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	6B1F3CD45B79D6234FE5FB07 = {
+		isa = PBXFileReference;
+		lastKnownFileType = text.plist.entitlements;
+		path = "Config/ShixuCalendar.entitlements";
+		sourceTree = "SOURCE_ROOT";
+	};
+	6B56823850D16C2F2011E2AE = {
+		isa = PBXBuildFile;
+		fileRef = 65500B665082281457524596;
+	};
+	6C1CEBCD80D0CC73B1644D57 = {
+		isa = PBXBuildFile;
+		fileRef = 4D1E1F45E4ED852EC3D2BD6B;
+	};
+	70A71B92C06D8699E4D4EF64 = {
+		isa = PBXBuildFile;
+		fileRef = D40D659515FC2B8D7624EB41;
+	};
+	71001A2EE8D91467E2C87C52 = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			ASSETCATALOG_COMPILER_APPICON_NAME = "AppIcon";
+			ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "AccentColor";
+			CODE_SIGN_ENTITLEMENTS = "Config/ShixuCalendar.entitlements";
+			CODE_SIGN_STYLE = "Automatic";
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			ENABLE_USER_SCRIPT_SANDBOXING = YES;
+			GENERATE_INFOPLIST_FILE = NO;
+			INFOPLIST_FILE = "Config/App-Info.plist";
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			MARKETING_VERSION = 1.0.0;
+			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar";
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = "iphoneos";
+			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			SUPPORTS_MACCATALYST = NO;
+			SWIFT_EMIT_LOC_STRINGS = YES;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+		};
+		name = "Debug";
+	};
+	7339025BCB2BC1E5B55D3DCF = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Core/Models.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	766F60B2FD0F79AB34D7E02C = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendarTests/ProductivityTests.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	7698F93C253C4CDEB003EBF6 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Events/EventComposerView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	7AB4121AB7A4708EB8879902 = {
+		isa = PBXBuildFile;
+		fileRef = BE05965D15FA51E2908F7160;
+	};
+	7CEC5B7CBFB2804C7BA78C76 = {
+		isa = PBXBuildFile;
+		fileRef = FB06E11B672AF932BDED5E08;
+	};
+	81DEE97176DC2CB0382317ED = {
+		isa = PBXFrameworksBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+	81FC6B87DD8EC504619AE3B1 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendarTests/ImportAndParsingTests.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	8204075E448982D14D90D26F = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Settings/SharingSettingsView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	8467B466E03A9BC1C8A02DC1 = {
+		isa = PBXGroup;
+		children = (
+			9C5206F88549B32FFAE0AEE9,
+			C23A2B9796C9619AC30BA94F,
+			4AE7047B0B5E34D8238EC97E,
+			24539C072E74E2CC10027343,
+			93A1E67F71415E98A564A611,
+		);
+		sourceTree = "<group>";
+	};
+	88653350A4136C95C7EDC0CE = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Settings/RecentlyDeletedView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	8A6CA824F9C38524EFE446D3 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Calendar/CalendarTimelineView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	9250C27D46461CB0FFC592D5 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Services/NotificationService.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	926E2685C9A8EACBB0E02DF7 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Core/ViewState.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	9302EC54507A112E1C35B900 = {
+		isa = PBXFileReference;
+		lastKnownFileType = text.plist.entitlements;
+		path = "Config/ShixuWidgets.entitlements";
+		sourceTree = "SOURCE_ROOT";
+	};
+	93A1E67F71415E98A564A611 = {
+		isa = PBXGroup;
+		children = (
+			FBC1711E15C8F0AF2B707FD6,
+			245855580548E1AC89A326C6,
+			32C5431F7C52AA99E1C2DAD6,
+		);
+		name = "Products";
+		sourceTree = "<group>";
+	};
+	964C8F615D13B6E9B1E83590 = {
+		isa = PBXProject;
+		attributes = {BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1600; TargetAttributes = {1E72ECF69759AE172201D8C7 = {CreatedOnToolsVersion = 16.0; SystemCapabilities = {com.apple.ApplicationGroups.iOS = {enabled = 1; }; com.apple.iCloud = {enabled = 1; }; }; }; CBEBE2F857E5AC8593B5C311 = {CreatedOnToolsVersion = 16.0; SystemCapabilities = {com.apple.ApplicationGroups.iOS = {enabled = 1; }; }; }; E41607C7DCA817F6FCD463CE = {CreatedOnToolsVersion = 16.0; TestTargetID = 1E72ECF69759AE172201D8C7; }; }; };
+		buildConfigurationList = CA2DD59D37D55118D6A69647;
+		compatibilityVersion = "Xcode 14.0";
+		developmentRegion = "zh-Hans";
+		hasScannedForEncodings = 0;
+		knownRegions = (
+			"zh-Hans",
+			"en",
+			"Base",
+		);
+		mainGroup = 8467B466E03A9BC1C8A02DC1;
+		productRefGroup = 93A1E67F71415E98A564A611;
+		projectDirPath = "";
+		projectRoot = "";
+		targets = (
+			1E72ECF69759AE172201D8C7,
+			CBEBE2F857E5AC8593B5C311,
+			E41607C7DCA817F6FCD463CE,
+		);
+	};
+	9B03C6859491EB5C1746D4B7 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/ShixuCalendarApp.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	9BF710D83C357D98010F1C13 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendarTests/HabitWeeklyTests.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	9C5206F88549B32FFAE0AEE9 = {
+		isa = PBXGroup;
+		children = (
+			65500B665082281457524596,
+			D40D659515FC2B8D7624EB41,
+			CFB63E31CFC407C8DFB80454,
+			25CF4409F17097DC91A6A597,
+			290E6F22FEAA8085A3A847B9,
+			C4ABD19028431B1F2C851219,
+			7339025BCB2BC1E5B55D3DCF,
+			926E2685C9A8EACBB0E02DF7,
+			5E30C119C513784B280E3734,
+			8A6CA824F9C38524EFE446D3,
+			7698F93C253C4CDEB003EBF6,
+			FA517C13F143A23C19B67897,
+			BAAE2C141F15A3A584C95081,
+			FB06E11B672AF932BDED5E08,
+			F0278A4A98506CFD5F92780C,
+			B68249506D7CE504964D29AF,
+			63BFD8BC03915FE99456E4F2,
+			24C6A758F3B7CE28F19B55A6,
+			2A42B3263F3778FF83E6DC8D,
+			AC0B17F05A2C5E46BEFC6F03,
+			F157D58504ED45DC594583B0,
+			CBF2DE2EB1905F05FD257D7F,
+			32266709B2C71C0E26405418,
+			6AF345333BEEB3F5E96AB497,
+			18662C469E27F7E1F6458B17,
+			2AE981C3949AFC61A4D5123A,
+			265F6520FD3E4D2FDEEFDEA1,
+			47B56FA85FBA94FAA39ED2FC,
+			88653350A4136C95C7EDC0CE,
+			4464EAD35969645E836FFB0A,
+			8204075E448982D14D90D26F,
+			A49D8A9A012BCF8E4552FBA2,
+			4D1E1F45E4ED852EC3D2BD6B,
+			BCE47D9E7B1D685823A7C2D0,
+			4C40F780D27647D32A56CD50,
+			ECED191B890DEE1F42479E2A,
+			080C53C81963B7134F59497C,
+			BE05965D15FA51E2908F7160,
+			395931D6E505AACD98E94759,
+			5B6527F5AB3DEE220732C1EE,
+			9250C27D46461CB0FFC592D5,
+			367BB7673B641C4A9CF73C81,
+			F3C782063AFCDDDFE123D60F,
+			038D23AB3FD4F9EA488929DD,
+			6292B71AB255F3E858299888,
+			478062EE1DC35C4275D7923B,
+			2B9DDA38B96E356B5CBB9AC4,
+			9B03C6859491EB5C1746D4B7,
+		);
+		name = "ShixuCalendar";
+		sourceTree = "<group>";
+	};
+	9CFAF3C0C93397E1391E148B = {
+		isa = PBXBuildFile;
+		fileRef = 9250C27D46461CB0FFC592D5;
+	};
+	9E255333CAA92E10DE25F63F = {
+		isa = PBXBuildFile;
+		fileRef = BAAE2C141F15A3A584C95081;
+	};
+	A13A0192E796C916574F567C = {
+		isa = PBXSourcesBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+			6B56823850D16C2F2011E2AE,
+			70A71B92C06D8699E4D4EF64,
+			CA38869999942691BE9D292B,
+			3FF88CE64F8F0DB76BEC1413,
+			C8D5D1FDDD9EFBF5DD5639A9,
+			A4C077124BFA63CDCEE83191,
+			2D59144CF014A92D2A821CC1,
+			C393A88202331A091CF00CED,
+			E760C7A9ECFC39E7E186F6A9,
+			B5E1EC9467F3B42333FFCBA4,
+			F047B224F6F918F3C7EDB3EC,
+			3ABCB0529FE459D7081C556D,
+			9E255333CAA92E10DE25F63F,
+			7CEC5B7CBFB2804C7BA78C76,
+			21AA90E6EF5BDA86B9F57BC6,
+			51815B71314CD9A00A6D13D5,
+			5378D4B182088FE9D1F283FC,
+			555B5E9DBF0D38CE3FBCD312,
+			011F0C5E0A419EC1CAA57C13,
+			57E73A75ED8794FB4DDA8370,
+			5FC51B47F15580CC3613CF85,
+			5C0E11772371ACDD87FF6866,
+			EF4E5663DC5AD569D8B8FED0,
+			1898A3754B127C1AFC992E6A,
+			D902EC32408A163C960D662A,
+			F5BFD0B2555194A928C05139,
+			50B2ECF2A5542F0F01038A69,
+			FD0270515E1A43144E15CF5B,
+			4526D182DAC3527054CED199,
+			CE9D0D2E959EE25478394D82,
+			DFFD2F6E7BB1E5C6FF5E8841,
+			0F94C070CD671BD7C33F904C,
+			6C1CEBCD80D0CC73B1644D57,
+			44928C0884D4F4432722E3DE,
+			F462AF1B7015D9C00290A17A,
+			7AB4121AB7A4708EB8879902,
+			0E3F3234DB26DBDD81BED65F,
+			08EB4F16B2F8414BF21B6F15,
+			9CFAF3C0C93397E1391E148B,
+			12500D297E46D785F7C87C50,
+			6AEC6484D384FF1DC4E26678,
+			544176F2EA51C5DDCF5E2118,
+			A528E7ACDAEF7CA4BA8ACBB0,
+			FB4EFE742BCF00AC443E9334,
+			F4993EDDAAE073882AE91081,
+			FCCB2398588C0F166ADAF5C5,
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+	A49D8A9A012BCF8E4552FBA2 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Settings/ThemeSettingsView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	A4C077124BFA63CDCEE83191 = {
+		isa = PBXBuildFile;
+		fileRef = C4ABD19028431B1F2C851219;
+	};
+	A528E7ACDAEF7CA4BA8ACBB0 = {
+		isa = PBXBuildFile;
+		fileRef = 6292B71AB255F3E858299888;
+	};
+	A768A605A785439B8942EBC9 = {
+		isa = PBXFileReference;
+		lastKnownFileType = text.plist.xml;
+		path = "Config/Widget-Info.plist";
+		sourceTree = "SOURCE_ROOT";
+	};
+	AC0B17F05A2C5E46BEFC6F03 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Productivity/StatisticsView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	AC4C3B911628A4E317013E0C = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			BUNDLE_LOADER = "$(TEST_HOST)";
+			CODE_SIGN_STYLE = "Automatic";
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			ENABLE_USER_SCRIPT_SANDBOXING = YES;
+			GENERATE_INFOPLIST_FILE = YES;
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+			MARKETING_VERSION = 1.0.0;
+			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.tests";
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = "iphoneos";
+			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			SUPPORTS_MACCATALYST = NO;
+			SWIFT_EMIT_LOC_STRINGS = YES;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ShixuCalendar.app/ShixuCalendar";
+		};
+		name = "Debug";
+	};
+	ADD439FA1EDA5B2187E30052 = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			ALWAYS_SEARCH_USER_PATHS = NO;
+			CLANG_ENABLE_MODULES = YES;
+			CLANG_ENABLE_OBJC_ARC = YES;
+			CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+			CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+			DEBUG_INFORMATION_FORMAT = "dwarf";
+			ENABLE_STRICT_OBJC_MSGSEND = YES;
+			ENABLE_TESTABILITY = YES;
+			GCC_C_LANGUAGE_STANDARD = "gnu17";
+			GCC_OPTIMIZATION_LEVEL = 0;
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			ONLY_ACTIVE_ARCH = YES;
+			SDKROOT = "iphoneos";
+			SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+			SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			SWIFT_STRICT_CONCURRENCY = "targeted";
+			VALIDATE_PRODUCT = YES;
+		};
+		name = "Debug";
+	};
+	AE0DE55C47E03818AC97188B = {
+		isa = PBXResourcesBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+	B3A5FF4957A4A57F397FD47C = {
+		isa = XCConfigurationList;
+		buildConfigurations = (
+			ED5958145EBFB7A886A1E919,
+			113E9D46E57C8E4648A37DC0,
+		);
+		defaultConfigurationIsVisible = 0;
+		defaultConfigurationName = "Release";
+	};
+	B4F5C133D303C9B830EB14BF = {
+		isa = PBXBuildFile;
+		fileRef = BCE47D9E7B1D685823A7C2D0;
+	};
+	B5E1EC9467F3B42333FFCBA4 = {
+		isa = PBXBuildFile;
+		fileRef = 8A6CA824F9C38524EFE446D3;
+	};
+	B68249506D7CE504964D29AF = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Productivity/HabitWeeklyViews.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	B8D86B0FF2876E0EED6565A3 = {
+		isa = PBXSourcesBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+			54D63E8DD5B956AA17B604C5,
+			FBE7B715E5EFFD11D62C1F8E,
+			C320356D56F7F71C950897A1,
+			5166501E8C222CEA6913BC64,
+			D9CAFE59A753C244EF81F077,
+			27025523D88BF01E4B9F8017,
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+	BAAE2C141F15A3A584C95081 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Events/VoiceInputView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	BCE47D9E7B1D685823A7C2D0 = {
+		isa = PBXFileReference;
+		lastKnownFileType = folder.assetcatalog;
+		path = "ShixuCalendar/Resources/Assets.xcassets";
+		sourceTree = "SOURCE_ROOT";
+	};
+	BE05965D15FA51E2908F7160 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Services/DataBackup.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	C23A2B9796C9619AC30BA94F = {
+		isa = PBXGroup;
+		children = (
+			08F0FBCDCD56AFAEB2AC5992,
+		);
+		name = "ShixuWidgets";
+		sourceTree = "<group>";
+	};
+	C320356D56F7F71C950897A1 = {
+		isa = PBXBuildFile;
+		fileRef = 9BF710D83C357D98010F1C13;
+	};
+	C393A88202331A091CF00CED = {
+		isa = PBXBuildFile;
+		fileRef = 926E2685C9A8EACBB0E02DF7;
+	};
+	C4ABD19028431B1F2C851219 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Core/HabitWeeklyMath.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	C8D5D1FDDD9EFBF5DD5639A9 = {
+		isa = PBXBuildFile;
+		fileRef = 290E6F22FEAA8085A3A847B9;
+	};
+	CA2DD59D37D55118D6A69647 = {
+		isa = XCConfigurationList;
+		buildConfigurations = (
+			ADD439FA1EDA5B2187E30052,
+			DA7400F644630D1283B3D13D,
+		);
+		defaultConfigurationIsVisible = 0;
+		defaultConfigurationName = "Release";
+	};
+	CA38869999942691BE9D292B = {
+		isa = PBXBuildFile;
+		fileRef = CFB63E31CFC407C8DFB80454;
+	};
+	CBEBE2F857E5AC8593B5C311 = {
+		isa = PBXNativeTarget;
+		buildConfigurationList = B3A5FF4957A4A57F397FD47C;
+		buildPhases = (
+			5184AE1371830719B0FDC9E3,
+			CCFD58FF15066DED64D67335,
+			46A6BC14575E1DC6B397209E,
+		);
+		buildRules = (
+		);
+		dependencies = (
+		);
+		name = "ShixuWidgets";
+		productName = "ShixuWidgets";
+		productReference = 245855580548E1AC89A326C6;
+		productType = "com.apple.product-type.app-extension";
+	};
+	CBF2DE2EB1905F05FD257D7F = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Settings/CalendarManagementView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	CCFD58FF15066DED64D67335 = {
+		isa = PBXFrameworksBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+	CE9D0D2E959EE25478394D82 = {
+		isa = PBXBuildFile;
+		fileRef = 4464EAD35969645E836FFB0A;
+	};
+	CFB63E31CFC407C8DFB80454 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Core/CalendarEngine.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	D04F4AA5F5298795EBCF3AF8 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendarTests/EventDraftTests.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	D217A16F5EF11FF23B6CA02B = {
+		isa = PBXBuildFile;
+		fileRef = 08F0FBCDCD56AFAEB2AC5992;
+	};
+	D40D659515FC2B8D7624EB41 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Core/AttachmentEditor.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	D8938F7B7B7B11ADA586C16F = {
+		isa = PBXResourcesBuildPhase;
+		buildActionMask = 2147483647;
+		files = (
+			B4F5C133D303C9B830EB14BF,
+			F26B0904BC8ECF33C56D146D,
+		);
+		runOnlyForDeploymentPostprocessing = 0;
+	};
+	D902EC32408A163C960D662A = {
+		isa = PBXBuildFile;
+		fileRef = 18662C469E27F7E1F6458B17;
+	};
+	D9CAFE59A753C244EF81F077 = {
+		isa = PBXBuildFile;
+		fileRef = 766F60B2FD0F79AB34D7E02C;
+	};
+	DA7400F644630D1283B3D13D = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			ALWAYS_SEARCH_USER_PATHS = NO;
+			CLANG_ENABLE_MODULES = YES;
+			CLANG_ENABLE_OBJC_ARC = YES;
+			CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+			CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+			DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+			ENABLE_STRICT_OBJC_MSGSEND = YES;
+			ENABLE_TESTABILITY = NO;
+			GCC_C_LANGUAGE_STANDARD = "gnu17";
+			GCC_OPTIMIZATION_LEVEL = s;
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			ONLY_ACTIVE_ARCH = NO;
+			SDKROOT = "iphoneos";
+			SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+			SWIFT_OPTIMIZATION_LEVEL = "-O";
+			SWIFT_STRICT_CONCURRENCY = "targeted";
+			VALIDATE_PRODUCT = YES;
+		};
+		name = "Release";
+	};
+	DFFD2F6E7BB1E5C6FF5E8841 = {
+		isa = PBXBuildFile;
+		fileRef = 8204075E448982D14D90D26F;
+	};
+	E41607C7DCA817F6FCD463CE = {
+		isa = PBXNativeTarget;
+		buildConfigurationList = 066A6E17562D1E2FB7DBC643;
+		buildPhases = (
+			B8D86B0FF2876E0EED6565A3,
+			81DEE97176DC2CB0382317ED,
+			AE0DE55C47E03818AC97188B,
+		);
+		buildRules = (
+		);
+		dependencies = (
+			FA4D19D4FA1379D651E846A8,
+		);
+		name = "ShixuCalendarTests";
+		productName = "ShixuCalendarTests";
+		productReference = 32C5431F7C52AA99E1C2DAD6;
+		productType = "com.apple.product-type.bundle.unit-test";
+	};
+	E760C7A9ECFC39E7E186F6A9 = {
+		isa = PBXBuildFile;
+		fileRef = 5E30C119C513784B280E3734;
+	};
+	ECED191B890DEE1F42479E2A = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Services/AttachmentStore.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	ED5958145EBFB7A886A1E919 = {
+		isa = XCBuildConfiguration;
+		buildSettings = {
+			APPLICATION_EXTENSION_API_ONLY = YES;
+			CODE_SIGN_ENTITLEMENTS = "Config/ShixuWidgets.entitlements";
+			CODE_SIGN_STYLE = "Automatic";
+			CURRENT_PROJECT_VERSION = 1;
+			DEVELOPMENT_TEAM = "";
+			ENABLE_USER_SCRIPT_SANDBOXING = YES;
+			GENERATE_INFOPLIST_FILE = NO;
+			INFOPLIST_FILE = "Config/Widget-Info.plist";
+			IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+			LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+			MARKETING_VERSION = 1.0.0;
+			PRODUCT_BUNDLE_IDENTIFIER = "com.shixu.calendar.widgets";
+			PRODUCT_NAME = "$(TARGET_NAME)";
+			SDKROOT = "iphoneos";
+			SKIP_INSTALL = YES;
+			SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+			SUPPORTS_MACCATALYST = NO;
+			SWIFT_EMIT_LOC_STRINGS = YES;
+			SWIFT_VERSION = 5.0;
+			TARGETED_DEVICE_FAMILY = "1,2";
+		};
+		name = "Debug";
+	};
+	EE75ACDA4BA455E4656694E7 = {
+		isa = PBXContainerItemProxy;
+		containerPortal = 964C8F615D13B6E9B1E83590;
+		proxyType = 1;
+		remoteGlobalIDString = 1E72ECF69759AE172201D8C7;
+		remoteInfo = "ShixuCalendar";
+	};
+	EF4E5663DC5AD569D8B8FED0 = {
+		isa = PBXBuildFile;
+		fileRef = 32266709B2C71C0E26405418;
+	};
+	F0278A4A98506CFD5F92780C = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Productivity/GoalsView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	F047B224F6F918F3C7EDB3EC = {
+		isa = PBXBuildFile;
+		fileRef = 7698F93C253C4CDEB003EBF6;
+	};
+	F157D58504ED45DC594583B0 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Productivity/TasksView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	F26B0904BC8ECF33C56D146D = {
+		isa = PBXBuildFile;
+		fileRef = 4C40F780D27647D32A56CD50;
+	};
+	F3C782063AFCDDDFE123D60F = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Services/SystemCalendarService.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	F462AF1B7015D9C00290A17A = {
+		isa = PBXBuildFile;
+		fileRef = 080C53C81963B7134F59497C;
+	};
+	F4993EDDAAE073882AE91081 = {
+		isa = PBXBuildFile;
+		fileRef = 2B9DDA38B96E356B5CBB9AC4;
+	};
+	F5BFD0B2555194A928C05139 = {
+		isa = PBXBuildFile;
+		fileRef = 2AE981C3949AFC61A4D5123A;
+	};
+	FA4D19D4FA1379D651E846A8 = {
+		isa = PBXTargetDependency;
+		target = 1E72ECF69759AE172201D8C7;
+		targetProxy = EE75ACDA4BA455E4656694E7;
+	};
+	FA517C13F143A23C19B67897 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Events/EventDetailView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	FB06E11B672AF932BDED5E08 = {
+		isa = PBXFileReference;
+		lastKnownFileType = sourcecode.swift;
+		path = "ShixuCalendar/Features/Productivity/FocusHubView.swift";
+		sourceTree = "SOURCE_ROOT";
+	};
+	FB4EFE742BCF00AC443E9334 = {
+		isa = PBXBuildFile;
+		fileRef = 478062EE1DC35C4275D7923B;
+	};
+	FBC1711E15C8F0AF2B707FD6 = {
+		isa = PBXFileReference;
+		explicitFileType = wrapper.application;
+		includeInIndex = 0;
+		path = "ShixuCalendar.app";
+		sourceTree = "BUILT_PRODUCTS_DIR";
+	};
+	FBE7B715E5EFFD11D62C1F8E = {
+		isa = PBXBuildFile;
+		fileRef = D04F4AA5F5298795EBCF3AF8;
+	};
+	FCCB2398588C0F166ADAF5C5 = {
+		isa = PBXBuildFile;
+		fileRef = 9B03C6859491EB5C1746D4B7;
+	};
+	FCDBF6D9F7FD8A7E28E93C1C = {
+		isa = PBXBuildFile;
+		fileRef = 245855580548E1AC89A326C6;
+		settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); };
+	};
+	FD0270515E1A43144E15CF5B = {
+		isa = PBXBuildFile;
+		fileRef = 47B56FA85FBA94FAA39ED2FC;
+	};
+	};
+	rootObject = 964C8F615D13B6E9B1E83590;
+}
