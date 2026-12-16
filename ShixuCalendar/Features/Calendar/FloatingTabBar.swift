@@ -40,7 +40,6 @@ struct FloatingTabBar: View {
         .shadow(color: .black.opacity(0.10), radius: 16, x: 0, y: 5)
         .padding(.horizontal, 14)
         .padding(.top, 10)
-        .padding(.bottom, 8)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: selection)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("主导航")
