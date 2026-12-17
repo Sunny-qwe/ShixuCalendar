@@ -16,7 +16,10 @@ import XCTest
             app.buttons["tab." + tab].tap()
             let heading = app.staticTexts["page.title"]
             XCTAssertTrue(heading.waitForExistence(timeout: 5))
-            XCTAssertEqual(heading.label, title)
+            let titled = XCTNSPredicateExpectation(
+                predicate: NSPredicate { object, _ in (object as? XCUIElement)?.label == title },
+                object: heading)
+            XCTAssertEqual(XCTWaiter.wait(for: [titled], timeout: 10), .completed, "Page title did not become \(title)")
             assertInsideScreen(heading, screen: screen, inset: 16)
             for name in ["calendar", "tasks", "views", "profile"] {
                 assertInsideScreen(app.buttons["tab." + name], screen: screen)
@@ -90,13 +93,27 @@ import XCTest
 
     private func assertInsideScreen(_ element: XCUIElement, screen: CGRect, inset: CGFloat = 0, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.exists, file: file, line: line)
-        // Tab transitions on slow simulators can leave a visible control
-        // briefly non-hittable; wait for it to settle before checking bounds.
-        let hittable = XCTNSPredicateExpectation(
-            predicate: NSPredicate { object, _ in (object as? XCUIElement)?.isHittable == true },
+        // Tab transitions on slow simulators can leave an element with a
+        // transient frame; wait for it to settle inside the screen before
+        // checking bounds. Querying isHittable on a static text whose frame
+        // is still invalid records a failure, so only buttons need it.
+        let settled = XCTNSPredicateExpectation(
+            predicate: NSPredicate { object, _ in
+                guard let frame = (object as? XCUIElement)?.frame else { return false }
+                return frame.width > 0 && frame.height > 0
+                    && frame.minX >= screen.minX - 1 && frame.maxX <= screen.maxX + 1
+                    && frame.minY >= screen.minY - 1 && frame.maxY <= screen.maxY + 1
+            },
             object: element)
-        XCTAssertEqual(XCTWaiter.wait(for: [hittable], timeout: 10), .completed,
+        XCTAssertEqual(XCTWaiter.wait(for: [settled], timeout: 15), .completed,
                        "Off-screen control: \(element.identifier)", file: file, line: line)
+        if element.elementType == .button {
+            let hittable = XCTNSPredicateExpectation(
+                predicate: NSPredicate { object, _ in (object as? XCUIElement)?.isHittable == true },
+                object: element)
+            XCTAssertEqual(XCTWaiter.wait(for: [hittable], timeout: 10), .completed,
+                           "Control is not tappable: \(element.identifier)", file: file, line: line)
+        }
         let frame = element.frame
         XCTAssertGreaterThan(frame.width, 0, file: file, line: line)
         XCTAssertGreaterThanOrEqual(frame.minX, screen.minX + inset - 1, "Left edge clipped: \(element.identifier)", file: file, line: line)
