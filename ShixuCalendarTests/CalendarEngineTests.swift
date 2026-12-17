@@ -173,4 +173,19 @@ final class CalendarEngineTests: XCTestCase {
         XCTAssertThrowsError(try CalendarEngine.moveSeries(event, occurrenceStart: original, to: date(2026, 12, 18, 9), events: [event,invalid]))
         XCTAssertEqual(event.startAt, original); XCTAssertEqual(invalid.startAt, date(2026, 12, 17, 11))
     }
+
+    func testMonthSwipeAcceptsShortDragAndQuickFlick() {
+        XCTAssertEqual(CalendarHomeView.monthSwipeAmount(
+            translation: CGSize(width: -36, height: 8),
+            predictedEndTranslation: CGSize(width: -40, height: 10)), 1)
+        XCTAssertEqual(CalendarHomeView.monthSwipeAmount(
+            translation: CGSize(width: 18, height: 4),
+            predictedEndTranslation: CGSize(width: 130, height: 20)), -1)
+        XCTAssertNil(CalendarHomeView.monthSwipeAmount(
+            translation: CGSize(width: -20, height: 60),
+            predictedEndTranslation: CGSize(width: -30, height: 180)))
+        XCTAssertNil(CalendarHomeView.monthSwipeAmount(
+            translation: CGSize(width: -12, height: 2),
+            predictedEndTranslation: CGSize(width: -30, height: 5)))
+    }
 }

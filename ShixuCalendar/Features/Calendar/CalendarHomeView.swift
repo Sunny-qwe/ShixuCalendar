@@ -142,15 +142,28 @@ struct CalendarHomeView: View {
         // Swipe left/right across the calendar card to switch month, alongside
         // (not instead of) day taps, vertical scrolling and long-press range
         // selection: only a clearly horizontal drag counts.
-        .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
-            let dx = value.translation.width, dy = value.translation.height
+        .simultaneousGesture(DragGesture(minimumDistance: 10).onEnded { value in
             guard Date() > suppressMonthSwipeUntil, rangeStart == nil,
-                  abs(dx) > 50, abs(dx) > abs(dy) * 2 else { return }
+                  let amount = Self.monthSwipeAmount(translation: value.translation,
+                                                     predictedEndTranslation: value.predictedEndTranslation) else { return }
             withAnimation(.easeInOut(duration: 0.22)) {
-                nav.changeDate(by: .month, amount: dx < 0 ? 1 : -1)
+                nav.changeDate(by: .month, amount: amount)
             }
         })
         .appCard(padding: 14)
+    }
+
+    /// A short drag or a quick horizontal flick switches month; mostly
+    /// vertical movement stays with page scrolling.
+    static func monthSwipeAmount(translation: CGSize, predictedEndTranslation: CGSize) -> Int? {
+        let dx = translation.width, dy = translation.height
+        let predicted = predictedEndTranslation
+        let dragged = abs(dx) > 32 && abs(dx) > abs(dy) * 1.4
+        let flicked = abs(predicted.width) > 90
+            && abs(predicted.width) > abs(predicted.height) * 1.5
+            && (predicted.width < 0) == (dx < 0)
+        guard dragged || flicked else { return nil }
+        return dx < 0 ? 1 : -1
     }
 
     private func dateCell(_ date: Date, info: MonthDayInformation) -> some View {
