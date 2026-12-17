@@ -21,6 +21,10 @@ import Combine
     @Published var longBreakMinutes: Int { didSet { UserDefaults.standard.set(longBreakMinutes, forKey: "longBreakMinutes") } }
     @Published var cloudEnabled: Bool { didSet { UserDefaults.standard.set(cloudEnabled, forKey: "cloudEnabled") } }
     @Published var displayName: String { didSet { UserDefaults.standard.set(displayName, forKey: "displayName") } }
+    @Published var avatarData: Data? { didSet {
+        if let avatarData { UserDefaults.standard.set(avatarData, forKey: "profileAvatarData") }
+        else { UserDefaults.standard.removeObject(forKey: "profileAvatarData") }
+    } }
     @Published var dailySummary: Bool { didSet { UserDefaults.standard.set(dailySummary, forKey: "dailySummary") } }
     @Published var quietHours: Bool { didSet { UserDefaults.standard.set(quietHours, forKey: "quietHours") } }
     @Published var quietStart: Int { didSet { UserDefaults.standard.set(quietStart, forKey: "quietStart") } }
@@ -55,6 +59,7 @@ import Combine
         longBreakMinutes = d.object(forKey: "longBreakMinutes") as? Int ?? 15
         cloudEnabled = BuildCapabilities.cloudKit && d.bool(forKey: "cloudEnabled")
         displayName = d.string(forKey: "displayName") ?? "阳光下的猫"
+        avatarData = d.data(forKey: "profileAvatarData")
         dailySummary = d.bool(forKey: "dailySummary")
         quietHours = d.bool(forKey: "quietHours")
         quietStart = d.object(forKey: "quietStart") as? Int ?? 22

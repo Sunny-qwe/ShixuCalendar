@@ -13,7 +13,7 @@ struct SettingsView: View {
                 PageHeader(title: "设置") { NavigationLink { NotificationCenterView() } label: { Image(systemName: "bell").font(.title3).foregroundStyle(.primary) }.accessibilityLabel("通知中心") }
                 Button { name = settings.displayName; editName = true } label: {
                     HStack(spacing: 14) {
-                        Image("ProfileAvatar").resizable().scaledToFill().frame(width: 57, height: 57).clipShape(Circle())
+                        ProfileAvatarView(size: 57)
                         VStack(alignment: .leading, spacing: 5) { Text(settings.displayName).font(.system(size: 18, weight: .semibold)); Text("记录每一个重要时刻").font(.system(size: 12)).foregroundStyle(Palette.muted) }
                         Spacer(); Image(systemName: "chevron.right").font(.caption).foregroundStyle(Palette.muted)
                     }.foregroundStyle(.primary).appCard().contentShape(Rectangle())
