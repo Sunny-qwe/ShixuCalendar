@@ -21,7 +21,42 @@ struct WeekdayHolidayRule: Decodable {
     let ordinal: Int
 }
 
+enum StatutoryDayKind: Equatable {
+    case rest // 休
+    case work // 班 (调休上班)
+    var badge: String { self == .rest ? "休" : "班" }
+    var label: String { self == .rest ? "法定休息日" : "调休上班日" }
+}
+
 enum HolidayEngine {
+    // China statutory holiday arrangements, State Council General Office notices:
+    // 2026: 国办发明电〔2025〕7号 (2025-11-04)
+    // 2027: 国办发明电〔2026〕10号 (2026-11-05), gov.cn/zhengce/content/202611/content_7085101.htm
+    // Rest ranges are inclusive (year, month, firstDay, lastDay); workdays are 调休上班 days.
+    private static let statutoryRestRanges: [(Int, Int, Int, Int)] = [
+        // 2026: 元旦3 春节9 清明3 劳动5 端午3 中秋3 国庆7
+        (2026,1,1,3),(2026,2,15,23),(2026,4,4,6),(2026,5,1,5),(2026,6,19,21),(2026,9,25,27),(2026,10,1,7),
+        // 2027: 元旦3 春节9 清明3 劳动5 端午1 中秋1 国庆7
+        (2027,1,1,3),(2027,2,5,13),(2027,4,3,5),(2027,5,1,5),(2027,6,9,9),(2027,9,15,15),(2027,10,1,7),
+    ]
+    private static let statutoryWorkdays: Set<String> = [
+        "2026-01-04","2026-02-14","2026-02-28","2026-05-09","2026-09-20","2026-10-10",
+        "2027-01-31","2027-02-14","2027-05-08","2027-09-26","2027-10-09",
+    ]
+
+    static func statutoryKind(on date: Date, calendar: Calendar = .current) -> StatutoryDayKind? {
+        var civil = Calendar(identifier: .gregorian)
+        civil.timeZone = calendar.timeZone
+        let year = civil.component(.year, from: date)
+        let month = civil.component(.month, from: date)
+        let day = civil.component(.day, from: date)
+        if statutoryWorkdays.contains(String(format: "%04d-%02d-%02d", year, month, day)) { return .work }
+        for range in statutoryRestRanges where range.0 == year && range.1 == month && (range.2...range.3).contains(day) {
+            return .rest
+        }
+        return nil
+    }
+
     static let catalog: CommonHolidayCatalog? = {
         guard let url = Bundle.main.url(forResource: "common-holidays", withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }

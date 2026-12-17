@@ -179,6 +179,7 @@ struct CalendarHomeView: View {
             accessibilityParts.append("\(info.holidays.count) 项节日")
             if let holiday = info.holidays.first { accessibilityParts.append(holiday.name) }
         }
+        if let kind = info.statutory { accessibilityParts.append(kind.label) }
         accessibilityParts.append("\(info.events) 个日程，\(info.tasks) 个待办")
         if info.conflict { accessibilityParts.append("存在时间冲突") }
         return Button { nav.selectedDate = settings.calendar.startOfDay(for: date) } label: {
@@ -204,7 +205,16 @@ struct CalendarHomeView: View {
                     if info.conflict { Image(systemName: "exclamationmark").font(.system(size: 6, weight: .bold)).foregroundStyle(Palette.danger) }
                 }
                     .frame(height: 5)
-            }.frame(maxWidth: .infinity).frame(height: monthDayHeight).background(selectedRange ? settings.accent.opacity(0.1) : .clear, in: RoundedRectangle(cornerRadius: 9)).contentShape(Rectangle())
+            }.frame(maxWidth: .infinity).frame(height: monthDayHeight).background(selectedRange ? settings.accent.opacity(0.1) : .clear, in: RoundedRectangle(cornerRadius: 9))
+            .overlay(alignment: .topTrailing) {
+                if let kind = info.statutory {
+                    Text(kind.badge).font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
+                        .frame(width: 15, height: 15)
+                        .background(kind == .rest ? Palette.danger : Palette.muted, in: RoundedRectangle(cornerRadius: 4))
+                        .opacity(outside ? 0.45 : 1).padding(.top, 1).padding(.trailing, 2)
+                }
+            }
+            .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityLabel(accessibilityParts.joined(separator: "，"))
             .accessibilityIdentifier("calendar.day." + settings.calendarText(date, format: "yyyy-MM-dd"))
             .accessibilityAction(named: "新建日程") { nav.presentation = .event(nil, date) }
@@ -329,13 +339,13 @@ struct CalendarHomeView: View {
             for item in timed { if item.start < latestEnd { conflict = true }; latestEnd = max(latestEnd, item.end) }
             let count = tasks.filter { $0.deletedAt == nil && $0.parentID == nil && !$0.isCompleted && $0.status != "cancelled" && $0.dueAt.map { settings.calendar.isDate($0, inSameDayAs: day) } == true }.count
             let special = importantDates.contains { item in settings.calendar.isDate(ImportantDateMath.nextDate(for: item.date, yearly: item.repeatsYearly, now: day, calendar: settings.calendar), inSameDayAs: day) }
-            result[day] = MonthDayInformation(events: daily.count, colors: Array(daily.prefix(3).map(\.event.colorHex)), tasks: count, important: special, conflict: conflict, holidays: settings.showHolidays ? HolidayEngine.holidays(on: day, calendar: settings.calendar) : [])
+            result[day] = MonthDayInformation(events: daily.count, colors: Array(daily.prefix(3).map(\.event.colorHex)), tasks: count, important: special, conflict: conflict, holidays: settings.showHolidays ? HolidayEngine.holidays(on: day, calendar: settings.calendar) : [], statutory: HolidayEngine.statutoryKind(on: day, calendar: settings.calendar))
         }
         return result
     }
 }
 
-private struct MonthDayInformation { var events = 0; var colors: [String] = []; var tasks = 0; var important = false; var conflict = false; var holidays: [CalendarHoliday] = [] }
+private struct MonthDayInformation { var events = 0; var colors: [String] = []; var tasks = 0; var important = false; var conflict = false; var holidays: [CalendarHoliday] = []; var statutory: StatutoryDayKind? = nil }
 private struct MonthGridWidthKey: PreferenceKey { static var defaultValue: CGFloat = 0; static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() } }
 
 struct AgendaEventCard: View {

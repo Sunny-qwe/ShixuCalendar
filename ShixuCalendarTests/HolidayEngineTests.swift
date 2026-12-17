@@ -165,6 +165,32 @@ final class HolidayEngineTests: XCTestCase {
         }
     }
 
+    func testStatutoryRestAndWorkdays2026And2027() {
+        // 国办发明电〔2025〕7号 (2026) / 国办发明电〔2026〕10号 (2027)
+        for (y,m,d) in [(2026,1,1),(2026,1,3),(2026,2,15),(2026,2,23),(2026,4,6),(2026,5,5),(2026,6,21),(2026,9,27),(2026,10,7),
+                        (2027,1,3),(2027,2,5),(2027,2,13),(2027,4,5),(2027,5,5),(2027,6,9),(2027,9,15),(2027,10,7)] {
+            XCTAssertEqual(HolidayEngine.statutoryKind(on: date(y,m,d), calendar: calendar()), .rest, "\(y)-\(m)-\(d) should be 休")
+        }
+        for (y,m,d) in [(2026,1,4),(2026,2,14),(2026,2,28),(2026,5,9),(2026,9,20),(2026,10,10),
+                        (2027,1,31),(2027,2,14),(2027,5,8),(2027,9,26),(2027,10,9)] {
+            XCTAssertEqual(HolidayEngine.statutoryKind(on: date(y,m,d), calendar: calendar()), .work, "\(y)-\(m)-\(d) should be 班")
+        }
+        for (y,m,d) in [(2026,1,5),(2026,2,24),(2026,10,8),(2027,6,10),(2027,9,16),(2028,1,1)] {
+            XCTAssertNil(HolidayEngine.statutoryKind(on: date(y,m,d), calendar: calendar()), "\(y)-\(m)-\(d) should have no badge")
+        }
+        // Totals: 2026 rest 33 / work 6; 2027 rest 29 / work 5.
+        for (year, rest, work) in [(2026,33,6),(2027,29,5)] {
+            var r=0, w=0, current=date(year,1,1); let end=date(year+1,1,1)
+            while current < end {
+                switch HolidayEngine.statutoryKind(on: current, calendar: calendar()) {
+                case .rest: r+=1; case .work: w+=1; case nil: break
+                }
+                current = calendar().date(byAdding: .day, value: 1, to: current)!
+            }
+            XCTAssertEqual(r, rest, "\(year) rest days"); XCTAssertEqual(w, work, "\(year) workdays")
+        }
+    }
+
     @MainActor func testCalendarDefaultsRepairMissingKeysAndPreserveExplicitOptOut() {
         let name = "HolidayEngineTests." + UUID().uuidString
         let defaults = UserDefaults(suiteName: name)!

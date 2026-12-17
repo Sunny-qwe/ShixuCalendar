@@ -6,13 +6,19 @@ struct HolidaySummaryView: View {
     @State private var showingDetails = false
 
     private var holidays: [CalendarHoliday] { HolidayEngine.holidays(on: date, calendar: settings.calendar) }
+    private var statutory: StatutoryDayKind? { HolidayEngine.statutoryKind(on: date, calendar: settings.calendar) }
 
     var body: some View {
-        if settings.showHolidays && !holidays.isEmpty {
+        if settings.showHolidays && (!holidays.isEmpty || statutory != nil) {
             Button { showingDetails = true } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "gift.fill").foregroundStyle(settings.accent)
-                    Text(holidays.map(\.name).joined(separator: "、"))
+                    if let statutory {
+                        Text(statutory.badge).font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+                            .frame(width: 18, height: 18)
+                            .background(statutory == .rest ? Palette.danger : Palette.muted, in: RoundedRectangle(cornerRadius: 5))
+                    }
+                    Text(([statutory?.label].compactMap { $0 } + holidays.map(\.name)).joined(separator: "、"))
                         .font(.system(size: 13, weight: .semibold)).lineLimit(2)
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.right").font(.caption).foregroundStyle(Palette.muted)
