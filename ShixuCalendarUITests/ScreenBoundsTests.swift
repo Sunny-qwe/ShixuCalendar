@@ -8,12 +8,12 @@ import XCTest
         app.launchArguments += ["-showLunar", "YES", "-showHolidays", "YES"]
         app.launch()
         let welcome = app.buttons["开启有序的一天"]
-        if welcome.waitForExistence(timeout: 8) { welcome.tap() }
+        if welcome.waitForExistence(timeout: 8) { tapCenter(welcome) }
         XCTAssertTrue(app.buttons["tab.calendar"].waitForExistence(timeout: 10))
         let screen = app.windows.firstMatch.frame
         XCTAssertGreaterThan(screen.width, 0)
         for (tab, title) in [("calendar", "日历"), ("tasks", "日程"), ("views", "视图"), ("profile", "设置")] {
-            app.buttons["tab." + tab].tap()
+            tapCenter(app.buttons["tab." + tab])
             let heading = app.staticTexts["page.title"]
             XCTAssertTrue(heading.waitForExistence(timeout: 5))
             let titled = XCTNSPredicateExpectation(
@@ -28,8 +28,8 @@ import XCTest
                 assertInsideScreen(app.buttons["page.add"], screen: screen, inset: 16)
                 assertInsideScreen(app.buttons["calendar.previousMonth"], screen: screen, inset: 16)
                 assertInsideScreen(app.buttons["calendar.nextMonth"], screen: screen, inset: 16)
-                app.buttons["calendar.nextMonth"].tap()
-                app.buttons["calendar.previousMonth"].tap()
+                tapCenter(app.buttons["calendar.nextMonth"])
+                tapCenter(app.buttons["calendar.previousMonth"])
                 let lunarDay = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", "calendar.day.", "农历")).firstMatch
                 XCTAssertTrue(lunarDay.exists, "Lunar dates must appear with display defaults enabled")
                 assertInsideScreen(lunarDay, screen: screen, inset: 16)
@@ -45,6 +45,21 @@ import XCTest
                 assertSettingsRowOpens(app, symbol: "bell", horizontalPosition: 0.02, destinationTitle: "通知设置")
             }
         }
+    }
+
+
+    /// Coordinate taps avoid XCUIElement.tap()'s scroll-to-visible AX action,
+    /// which fails with kAXErrorCannotComplete on slow Intel simulators.
+    private func tapCenter(_ element: XCUIElement) {
+        XCTAssertTrue(element.waitForExistence(timeout: 10), "Missing element: \(element.identifier)")
+        let ready = XCTNSPredicateExpectation(
+            predicate: NSPredicate { object, _ in
+                guard let frame = (object as? XCUIElement)?.frame else { return false }
+                return frame.width > 0 && frame.height > 0
+            },
+            object: element)
+        _ = XCTWaiter.wait(for: [ready], timeout: 10)
+        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
 
     private func assertSettingsRowOpens(_ app: XCUIApplication, symbol: String, horizontalPosition: CGFloat, destinationTitle: String, file: StaticString = #filePath, line: UInt = #line) {
@@ -65,7 +80,7 @@ import XCTest
         }
         let back = destination.buttons.element(boundBy: 0)
         XCTAssertTrue(back.waitForExistence(timeout: 5), "Missing back button in \(destinationTitle)", file: file, line: line)
-        back.tap()
+        tapCenter(back)
         XCTAssertTrue(row.waitForExistence(timeout: 5), "Settings row did not return: \(identifier)", file: file, line: line)
         let returnedHittable = XCTNSPredicateExpectation(predicate: isHittable, object: row)
         XCTAssertEqual(XCTWaiter.wait(for: [returnedHittable], timeout: 5), .completed, "Settings row is not tappable after returning: \(identifier)", file: file, line: line)
@@ -79,14 +94,14 @@ import XCTest
         }
         XCTAssertTrue(sharingLink.waitForExistence(timeout: 5), "Missing sharing link in 数据与同步", file: file, line: line)
         XCTAssertTrue(sharingLink.isHittable, "Sharing link is not tappable", file: file, line: line)
-        sharingLink.tap()
+        tapCenter(sharingLink)
         let sharingNavigationBar = app.navigationBars["共享日历"]
         XCTAssertTrue(sharingNavigationBar.waitForExistence(timeout: 5), "Sharing page did not open", file: file, line: line)
         XCTAssertTrue(sharingNavigationBar.isHittable, "Sharing navigation title is not visible", file: file, line: line)
         XCTAssertEqual(app.state, .runningForeground, "Opening sharing must keep the app running", file: file, line: line)
         let back = sharingNavigationBar.buttons.element(boundBy: 0)
         XCTAssertTrue(back.waitForExistence(timeout: 5), "Missing back button in 共享日历", file: file, line: line)
-        back.tap()
+        tapCenter(back)
         XCTAssertTrue(dataNavigationBar.waitForExistence(timeout: 5), "Did not return to 数据与同步", file: file, line: line)
         XCTAssertEqual(app.state, .runningForeground, "Returning from sharing must keep the app running", file: file, line: line)
     }
