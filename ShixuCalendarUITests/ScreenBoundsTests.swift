@@ -90,7 +90,13 @@ import XCTest
 
     private func assertInsideScreen(_ element: XCUIElement, screen: CGRect, inset: CGFloat = 0, file: StaticString = #filePath, line: UInt = #line) {
         XCTAssertTrue(element.exists, file: file, line: line)
-        XCTAssertTrue(element.isHittable, "Off-screen control: \(element.identifier)", file: file, line: line)
+        // Tab transitions on slow simulators can leave a visible control
+        // briefly non-hittable; wait for it to settle before checking bounds.
+        let hittable = XCTNSPredicateExpectation(
+            predicate: NSPredicate { object, _ in (object as? XCUIElement)?.isHittable == true },
+            object: element)
+        XCTAssertEqual(XCTWaiter.wait(for: [hittable], timeout: 10), .completed,
+                       "Off-screen control: \(element.identifier)", file: file, line: line)
         let frame = element.frame
         XCTAssertGreaterThan(frame.width, 0, file: file, line: line)
         XCTAssertGreaterThanOrEqual(frame.minX, screen.minX + inset - 1, "Left edge clipped: \(element.identifier)", file: file, line: line)
