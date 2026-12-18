@@ -32,13 +32,19 @@ import Combine
         guard lastRefresh == nil || Date().timeIntervalSince(lastRefresh!) > 1800 else { return }
         if manager.authorizationStatus == .authorizedAlways || manager.authorizationStatus == .authorizedWhenInUse { requestWeather() }
     }
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        authorization = manager.authorizationStatus
-        if UserDefaults.standard.bool(forKey: "weatherLocationConsent"), authorization == .authorizedWhenInUse || authorization == .authorizedAlways { requestWeather() }
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let status = manager.authorizationStatus
+        Task { @MainActor in
+            authorization = status
+            if UserDefaults.standard.bool(forKey: "weatherLocationConsent"), authorization == .authorizedWhenInUse || authorization == .authorizedAlways { requestWeather() }
+        }
     }
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let location = locations.last else { isLoading = false; return }
-        Task {
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let location = locations.last else {
+            Task { @MainActor in isLoading = false }
+            return
+        }
+        Task { @MainActor in
             do {
                 let lat = String(format: "%.3f", location.coordinate.latitude)
                 let lon = String(format: "%.3f", location.coordinate.longitude)
@@ -57,7 +63,9 @@ import Combine
             isLoading = false
         }
     }
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) { isLoading = false; errorMessage = "无法获取位置，请检查定位服务后重试。" }
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        Task { @MainActor in isLoading = false; errorMessage = "无法获取位置，请检查定位服务后重试。" }
+    }
     private struct WeatherResponse: Decodable { struct Current: Decodable { let temperature_2m: Double; let weather_code: Int; let precipitation: Double }; let current: Current }
     static func symbol(for code: Int) -> String {
         switch code { case 0: return "sun.max.fill"; case 1...3: return "cloud.sun.fill"; case 45...48: return "cloud.fog.fill"; case 51...67, 80...82: return "cloud.rain.fill"; case 71...77, 85...86: return "cloud.snow.fill"; case 95...99: return "cloud.bolt.rain.fill"; default: return "cloud.fill" }

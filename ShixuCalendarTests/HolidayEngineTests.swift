@@ -129,6 +129,15 @@ final class HolidayEngineTests: XCTestCase {
         XCTAssertTrue(holidays(2026, 11, 8).contains { $0.name == "中国记者节" })
     }
 
+    func testTwentyFourSolarTerms() {
+        XCTAssertEqual(HolidayEngine.solarTerm(on: date(2026, 2, 4), calendar: calendar()), "立春")
+        XCTAssertEqual(HolidayEngine.solarTerm(on: date(2026, 4, 5), calendar: calendar()), "清明")
+        XCTAssertEqual(HolidayEngine.solarTerm(on: date(2026, 6, 21), calendar: calendar()) ?? HolidayEngine.solarTerm(on: date(2026, 6, 22), calendar: calendar()), "夏至")
+        XCTAssertEqual(HolidayEngine.solarTerm(on: date(2026, 9, 23), calendar: calendar()), "秋分")
+        XCTAssertEqual(HolidayEngine.solarTerm(on: date(2026, 12, 22), calendar: calendar()), "冬至")
+        XCTAssertNil(HolidayEngine.solarTerm(on: date(2026, 12, 25), calendar: calendar()))
+    }
+
     func testChristmasAppearsOnceWithoutCountryVariants() {
         let christmas = holidays(2026, 12, 25)
         XCTAssertEqual(christmas.map(\.name), ["圣诞节"])

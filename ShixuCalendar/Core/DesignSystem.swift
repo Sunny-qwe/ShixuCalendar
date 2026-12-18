@@ -3,8 +3,21 @@ import SwiftUI
 extension String { var trimmed: String { trimmingCharacters(in: .whitespacesAndNewlines) } }
 
 extension AppSettings {
+    @MainActor private static var formatterCache: [String: DateFormatter] = [:]
     func calendarText(_ date: Date, format: String) -> String {
-        let formatter = DateFormatter(); formatter.locale = Locale(identifier: "zh_CN"); formatter.timeZone = calendar.timeZone; formatter.calendar = calendar; formatter.dateFormat = format
+        let key = "\(format)|\(calendar.timeZone.identifier)|\(calendar.firstWeekday)"
+        let formatter: DateFormatter
+        if let cached = Self.formatterCache[key] {
+            formatter = cached
+        } else {
+            let created = DateFormatter()
+            created.locale = Locale(identifier: "zh_CN")
+            created.timeZone = calendar.timeZone
+            created.calendar = calendar
+            created.dateFormat = format
+            Self.formatterCache[key] = created
+            formatter = created
+        }
         return formatter.string(from: date)
     }
     func timeText(_ date: Date) -> String { calendarText(date, format: use24Hour ? "HH:mm" : "a h:mm") }
@@ -45,6 +58,12 @@ struct AppBackground: View {
                         .clipped()
                         .blur(radius: 60 * (1 - min(0.35, max(0, settings.backgroundStrength)) / 0.35))
                         .opacity(min(0.35, max(0, settings.backgroundStrength)))
+                } else {
+                    LinearGradient(
+                        colors: [settings.accent.opacity(0.16), Color.clear, Palette.purple.opacity(0.10)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
                 }
             }.frame(width: viewport.size.width, height: viewport.size.height).clipped()
         }.ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)

@@ -25,6 +25,9 @@ struct TasksView: View {
     @State private var error: String?
     @State private var pendingDelete: TodoItem?
     @State private var showBulkDelete = false
+    @State private var undoMessage: String?
+    @State private var undoAction: (() -> Void)?
+    @State private var undoDismissTask: Task<Void, Never>?
     private var cal: Calendar { settings.calendar }
     private var visibleTasks: [TodoItem] {
         let now = Date()
@@ -53,7 +56,7 @@ struct TasksView: View {
     }
     var body: some View {
         VStack(spacing: 0) {
-            PageHeader(title: "日程") {
+            PageHeader(title: "待办") {
                 HStack(spacing: 18) {
                     NavigationLink { FocusHubView().toolbar(.visible, for: .navigationBar) } label: { Image(systemName: "timer").font(.system(size: 20)).foregroundStyle(.primary) }.accessibilityLabel("专注、习惯与目标")
                     Menu {
@@ -77,6 +80,32 @@ struct TasksView: View {
                 }.padding(.horizontal, 20).padding(.bottom, 24)
             }
         }.pageBackground()
+            .overlay(alignment: .bottom) {
+                if let undoMessage {
+                    HStack(spacing: 12) {
+                        Text(undoMessage).font(.system(size: 13, weight: .medium))
+                        Spacer(minLength: 8)
+                        if let undoAction {
+                            Button("撤销") {
+                                undoDismissTask?.cancel()
+                                undoAction()
+                                withAnimation(.easeInOut(duration: 0.2)) {
+                                    self.undoMessage = nil
+                                    self.undoAction = nil
+                                }
+                            }
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(settings.accent)
+                        }
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .background(.ultraThinMaterial, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.5))
+                    .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+                    .padding(.horizontal, 24).padding(.bottom, 12)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
             .sheet(isPresented: $showEditor) { TaskEditorView(task: editingTask, initialDate: cal.startOfDay(for: selectedDate), initialListID: listID) }
             .sheet(isPresented: $manageLists) { TaskListsView() }
             .alert("删除这个待办？", isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })) {
@@ -156,7 +185,16 @@ struct TasksView: View {
         HStack(alignment: .top, spacing: 12) {
             Button {
                 if bulkMode { if selected.contains(item.id) { selected.remove(item.id) } else { selected.insert(item.id) } }
-                else { do { try DataStore.toggleTask(item, context: context); Task { await NotificationService.shared.reschedule(context: context) } } catch { self.error = error.localizedDescription } }
+                else {
+                    do {
+                        let wasCompleted = item.isCompleted
+                        try DataStore.toggleTask(item, context: context)
+                        Task { await NotificationService.shared.reschedule(context: context) }
+                        showUndo(wasCompleted ? "已恢复待办「\(item.title)」" : "已完成「\(item.title)」") {
+                            do { try DataStore.toggleTask(item, context: context); Task { await NotificationService.shared.reschedule(context: context) } } catch { self.error = error.localizedDescription }
+                        }
+                    } catch { self.error = error.localizedDescription }
+                }
             } label: {
                 Image(systemName: (bulkMode ? selected.contains(item.id) : item.isCompleted) ? "checkmark.circle.fill" : "circle").font(.system(size: 23, weight: .light)).foregroundStyle(item.isCompleted ? Palette.green : (bulkMode && selected.contains(item.id) ? settings.accent : Palette.muted))
             }.buttonStyle(.plain).accessibilityLabel(item.isCompleted ? "撤销完成" : "完成待办")
@@ -193,7 +231,32 @@ struct TasksView: View {
     }
     private func bulkMove(_ id: UUID?) { for task in tasks where selected.contains(task.id) { task.listID = id; task.updatedAt = Date() }; persist(); selected.removeAll() }
     private func delete(_ ids: Set<UUID>) {
-        for task in tasks where ids.contains(task.id) || task.parentID.map(ids.contains) == true { task.deletedAt = Date(); task.updatedAt = Date() }; persist(); Task { await NotificationService.shared.reschedule(context: context) }
+        let affected = tasks.filter { ids.contains($0.id) || $0.parentID.map(ids.contains) == true }
+        for task in affected { task.deletedAt = Date(); task.updatedAt = Date() }
+        persist()
+        Task { await NotificationService.shared.reschedule(context: context) }
+        if !affected.isEmpty {
+            showUndo("已删除 \(ids.count) 项待办") {
+                for task in affected { task.deletedAt = nil; task.updatedAt = Date() }
+                persist()
+                Task { await NotificationService.shared.reschedule(context: context) }
+            }
+        }
+    }
+    private func showUndo(_ message: String, action: @escaping () -> Void) {
+        undoDismissTask?.cancel()
+        withAnimation(.easeInOut(duration: 0.2)) {
+            undoMessage = message
+            undoAction = action
+        }
+        undoDismissTask = Task {
+            try? await Task.sleep(nanoseconds: 3_500_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeInOut(duration: 0.2)) {
+                undoMessage = nil
+                undoAction = nil
+            }
+        }
     }
     private func convert(_ task: TodoItem) {
         if events.contains(where: { $0.linkedTaskID == task.id && $0.deletedAt == nil }) { error = "这个待办已关联日程，可在日历中编辑。"; return }

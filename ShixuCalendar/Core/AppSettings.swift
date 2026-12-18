@@ -34,6 +34,7 @@ import Combine
     @Published var holidayReminderHour: Int { didSet { UserDefaults.standard.set(holidayReminderHour, forKey: "holidayReminderHour") } }
     @Published var goalReminders: Bool { didSet { UserDefaults.standard.set(goalReminders, forKey: "goalReminders") } }
     @Published var goalReminderDays: Int { didSet { UserDefaults.standard.set(goalReminderDays, forKey: "goalReminderDays") } }
+    @Published var overdueReminders: Bool { didSet { UserDefaults.standard.set(overdueReminders, forKey: "overdueReminders") } }
     @Published var quietHours: Bool { didSet { UserDefaults.standard.set(quietHours, forKey: "quietHours") } }
     @Published var quietStart: Int { didSet { UserDefaults.standard.set(quietStart, forKey: "quietStart") } }
     @Published var quietEnd: Int { didSet { UserDefaults.standard.set(quietEnd, forKey: "quietEnd") } }
@@ -78,6 +79,7 @@ import Combine
         holidayReminderHour = d.object(forKey: "holidayReminderHour") as? Int ?? 9
         goalReminders = d.bool(forKey: "goalReminders")
         goalReminderDays = d.object(forKey: "goalReminderDays") as? Int ?? 1
+        overdueReminders = d.bool(forKey: "overdueReminders")
         quietHours = d.bool(forKey: "quietHours")
         quietStart = d.object(forKey: "quietStart") as? Int ?? 22
         quietEnd = d.object(forKey: "quietEnd") as? Int ?? 8
@@ -91,11 +93,13 @@ import Combine
 
     static func registerNotificationDefaults(in defaults: UserDefaults) {
         defaults.register(defaults: [
+            "showSensitiveNotifications": true,
             "holidayNotifications": true,
             "holidayReminderMode": 2,
             "holidayReminderHour": 9,
             "goalReminders": true,
             "goalReminderDays": 1,
+            "overdueReminders": true,
             "dailySummaryHour": 21,
             "morningBriefingHour": 8
         ])

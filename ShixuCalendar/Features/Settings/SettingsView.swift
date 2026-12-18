@@ -35,12 +35,21 @@ struct SettingsView: View {
                     SettingsLink(symbol: "person.crop.rectangle", title: "导入联系人生日") { ContactBirthdayImportView() }
                     SettingsLink(symbol: "square.grid.2x2", title: "桌面小组件", showsDivider: false) { WidgetHelpView() }
                 }.appCard(padding: 0).padding(.horizontal, 20)
-                VStack(spacing: 0) { SettingsLink(symbol: "externaldrive", title: "备份、导入与导出") { DataManagementView() }; SettingsLink(symbol: "info.circle", title: "关于时序", detail: "1.0", showsDivider: false) { AboutView() } }.appCard(padding: 0).padding(.horizontal, 20)
+                VStack(spacing: 0) { SettingsLink(symbol: "externaldrive", title: "备份、导入与导出") { DataManagementView() }; SettingsLink(symbol: "info.circle", title: "关于时序", detail: "1.1", showsDivider: false) { AboutView() } }.appCard(padding: 0).padding(.horizontal, 20)
                 Text("让时间更有序，让生活更从容").font(.system(size: 12)).foregroundStyle(Palette.muted).padding(.vertical, 10)
             }.padding(.bottom, 26)
         }.pageBackground().navigationBarHidden(true).alert("修改昵称", isPresented: $editName) { TextField("昵称", text: $name); Button("保存") { let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines); if !trimmed.isEmpty { settings.displayName = String(trimmed.prefix(30)) } }; Button("取消", role: .cancel) {} }
     }
     private var appearanceName: String { settings.appearance == "system" ? "跟随系统" : settings.appearance == "dark" ? "深色" : "浅色" }
+}
+
+struct SettingsRowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(configuration.isPressed ? Color.primary.opacity(0.06) : Color.primary.opacity(0.001))
+            .contentShape(Rectangle())
+    }
 }
 
 struct SettingsLink<Destination: View>: View {
@@ -55,15 +64,22 @@ struct SettingsLink<Destination: View>: View {
                 HStack(spacing: 13) {
                     Image(systemName: symbol).font(.system(size: 18)).frame(width: 22)
                     Text(title).font(.system(size: 15))
-                    Spacer()
-                    Text(detail).font(.system(size: 12)).foregroundStyle(Palette.muted)
+                    Spacer(minLength: 8)
+                    if !detail.isEmpty {
+                        Text(detail).font(.system(size: 12)).foregroundStyle(Palette.muted)
+                    }
                     Image(systemName: "chevron.right").font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.muted)
                 }
                 .foregroundStyle(.primary)
                 .padding(.horizontal, 18)
-                .frame(maxWidth: .infinity, minHeight: 51)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                .background(Color.primary.opacity(0.001))
                 .contentShape(Rectangle())
-            }.buttonStyle(.plain).accessibilityIdentifier("settings.row.\(symbol)")
+            }
+            .buttonStyle(SettingsRowButtonStyle())
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .accessibilityIdentifier("settings.row.\(symbol)")
             if showsDivider { Divider().opacity(0.5).padding(.leading, 51) }
         }
     }

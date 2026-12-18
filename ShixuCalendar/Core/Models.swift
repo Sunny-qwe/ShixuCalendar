@@ -173,6 +173,7 @@ import SwiftData
     var symbol: String = "gift.fill"
     var colorHex: String = "FF9DB7"
     var repeatsYearly: Bool = true
+    var isLunar: Bool = false
     var reminderDays: Int = 1
     var isPrivate: Bool = false
     init(title: String, date: Date, symbol: String = "gift.fill", repeatsYearly: Bool = true) {

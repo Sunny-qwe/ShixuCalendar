@@ -12,7 +12,7 @@ import XCTest
         XCTAssertTrue(app.buttons["tab.calendar"].waitForExistence(timeout: 10))
         let screen = app.windows.firstMatch.frame
         XCTAssertGreaterThan(screen.width, 0)
-        for (tab, title) in [("calendar", "日历"), ("tasks", "日程"), ("views", "视图"), ("profile", "设置")] {
+        for (tab, title) in [("calendar", "日历"), ("tasks", "待办"), ("views", "视图"), ("profile", "设置")] {
             tapCenter(app.buttons["tab." + tab])
             let heading = app.staticTexts["page.title"]
             XCTAssertTrue(heading.waitForExistence(timeout: 5))

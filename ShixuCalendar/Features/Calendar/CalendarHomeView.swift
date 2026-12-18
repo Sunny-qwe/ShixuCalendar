@@ -113,6 +113,21 @@ struct CalendarHomeView: View {
                     ForEach(Array(CalendarViewMode.allCases), id: \.id) { mode in Button(mode.rawValue + "视图") { nav.mode = mode; nav.tab = mode == .month ? .calendar : .views } }
                 } label: { HStack(spacing: 6) { Text(settings.calendarText(nav.selectedDate, format: "yyyy年M月")).font(.system(size: 18, weight: .bold)); Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold)) }.foregroundStyle(.primary) }
                 Spacer()
+                if !settings.calendar.isDateInToday(nav.selectedDate) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            nav.selectedDate = settings.calendar.startOfDay(for: .now)
+                        }
+                    } label: {
+                        Text("今")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(settings.accent)
+                            .frame(width: 24, height: 24)
+                            .background(settings.accent.opacity(0.12), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("回到今天")
+                }
                 WeatherBadgeView().scaleEffect(0.86, anchor: .trailing).frame(maxWidth: 90)
                 Button { nav.changeDate(by: .month, amount: -1) } label: { Image(systemName: "chevron.left").font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.muted).frame(width: 27, height: 30) }.accessibilityLabel("上个月").accessibilityIdentifier("calendar.previousMonth")
                 Button { nav.changeDate(by: .month, amount: 1) } label: { Image(systemName: "chevron.right").font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.muted).frame(width: 27, height: 30) }.accessibilityLabel("下个月").accessibilityIdentifier("calendar.nextMonth")
@@ -173,8 +188,25 @@ struct CalendarHomeView: View {
         let isSelected = settings.calendar.isDate(date, inSameDayAs: nav.selectedDate)
         let selectedRange = rangeStart.flatMap { first in rangeEnd.map { date >= min(first, $0) && date <= max(first, $0) } } ?? false
         let lunar = CalendarEngine.lunarText(for: date, calendar: settings.calendar)
+        let primarySubtitle: (text: String, accent: Bool)? = {
+            if settings.showHolidays, let holiday = info.holidays.first {
+                let suffix = info.holidays.count > 1 ? "+\(info.holidays.count - 1)" : ""
+                return (holiday.name + suffix, true)
+            }
+            if settings.showLunar, let term = info.solarTerm {
+                return (term, true)
+            }
+            if settings.showLunar {
+                return (lunar, false)
+            }
+            return nil
+        }()
         var accessibilityParts = [settings.calendarText(date, format: "M月d日EEEE")]
-        if settings.showLunar { accessibilityParts.append("农历" + CalendarEngine.lunarText(for: date, calendar: settings.calendar, fullDate: true)) }
+        if settings.showLunar {
+            var lunarPart = "农历" + CalendarEngine.lunarText(for: date, calendar: settings.calendar, fullDate: true)
+            if let term = info.solarTerm { lunarPart += "，\(term)" }
+            accessibilityParts.append(lunarPart)
+        }
         if settings.showHolidays {
             accessibilityParts.append("\(info.holidays.count) 项节日")
             if let holiday = info.holidays.first { accessibilityParts.append(holiday.name) }
@@ -188,15 +220,13 @@ struct CalendarHomeView: View {
                     .foregroundStyle(isToday ? .white : isSelected ? settings.accent : outside ? Palette.muted.opacity(0.48) : settings.calendar.isDateInWeekend(date) ? Palette.danger : Color.primary)
                     .frame(width: 29, height: 29).background(isToday ? settings.accent : isSelected ? settings.accent.opacity(0.12) : .clear, in: Circle())
                     .overlay { if isSelected && !isToday { Circle().stroke(settings.accent.opacity(0.45), lineWidth: 0.8).frame(width: 29, height: 29) } }
-                if settings.showLunar {
-                    Text(lunar).font(.system(size: 10)).foregroundStyle(Palette.muted.opacity(outside ? 0.5 : 1))
-                        .lineLimit(1).frame(height: 12)
-                }
-                if settings.showHolidays {
-                    HStack(spacing: 1) {
-                        Text(info.holidays.first?.name ?? "").lineLimit(1).truncationMode(.tail)
-                        if info.holidays.count > 1 { Text("+\(info.holidays.count - 1)").fixedSize() }
-                    }.font(.system(size: 9, weight: .medium)).foregroundStyle(settings.accent.opacity(outside ? 0.45 : 1)).frame(height: 12)
+                if settings.showLunar || settings.showHolidays {
+                    Text(primarySubtitle?.text ?? "")
+                        .font(.system(size: 9.5, weight: primarySubtitle?.accent == true ? .medium : .regular))
+                        .foregroundStyle(primarySubtitle?.accent == true ? settings.accent.opacity(outside ? 0.45 : 1) : Palette.muted.opacity(outside ? 0.5 : 1))
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .frame(height: 13)
                 }
                 HStack(spacing: 2) {
                     ForEach(Array(info.colors.prefix(3).enumerated()), id: \.offset) { _, color in Circle().fill(Color(hex: color)).frame(width: 3.5, height: 3.5) }
@@ -224,7 +254,9 @@ struct CalendarHomeView: View {
     private var todayAgenda: some View {
         VStack(spacing: 11) {
             if settings.showLunar {
-                Text("农历" + CalendarEngine.lunarText(for: nav.selectedDate, calendar: settings.calendar, fullDate: true))
+                let term = HolidayEngine.solarTerm(on: nav.selectedDate, calendar: settings.calendar)
+                let lunarLine = "农历" + CalendarEngine.lunarText(for: nav.selectedDate, calendar: settings.calendar, fullDate: true) + (term.map { " · \($0)" } ?? "")
+                Text(lunarLine)
                     .font(.system(size: 12)).foregroundStyle(Palette.muted).frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("calendar.lunarDate")
             }
@@ -311,6 +343,10 @@ struct CalendarHomeView: View {
             }
             return
         }
+        if entity == "overdue" {
+            nav.presentation = nil; nav.profileDestination = nil; nav.tab = .tasks
+            return
+        }
         if entity == "morningBriefing" {
             nav.presentation = nil; nav.profileDestination = nil; nav.tab = .calendar
             nav.selectedDate = settings.calendar.startOfDay(for: .now)
@@ -335,7 +371,7 @@ struct CalendarHomeView: View {
     private var dateJumpSheet: some View {
         NavigationStack { DatePicker("跳转日期", selection: $nav.selectedDate, displayedComponents: .date).datePickerStyle(.graphical).environment(\.timeZone, settings.calendar.timeZone).padding(20).navigationTitle("跳转日期").navigationBarTitleDisplayMode(.inline).toolbar { ToolbarItem(placement: .confirmationAction) { Button("完成") { nav.selectedDate = settings.calendar.startOfDay(for: nav.selectedDate); jumpingToDate = false } } } }.presentationDetents([.medium, .large])
     }
-    private var monthDayHeight: CGFloat { 39 + (settings.showLunar ? 14 : 0) + (settings.showHolidays ? 14 : 0) }
+    private var monthDayHeight: CGFloat { 39 + ((settings.showLunar || settings.showHolidays) ? 15 : 0) }
     private func dateAtGridLocation(_ point: CGPoint, dates: [Date]) -> Date? {
         let rowHeight = monthDayHeight + 5
         guard gridWidth > 0, point.x >= 0, point.x < gridWidth, point.y >= 26 else { return nil }
@@ -355,14 +391,14 @@ struct CalendarHomeView: View {
             var latestEnd = Date.distantPast; var conflict = false
             for item in timed { if item.start < latestEnd { conflict = true }; latestEnd = max(latestEnd, item.end) }
             let count = tasks.filter { $0.deletedAt == nil && $0.parentID == nil && !$0.isCompleted && $0.status != "cancelled" && $0.dueAt.map { settings.calendar.isDate($0, inSameDayAs: day) } == true }.count
-            let special = importantDates.contains { item in settings.calendar.isDate(ImportantDateMath.nextDate(for: item.date, yearly: item.repeatsYearly, now: day, calendar: settings.calendar), inSameDayAs: day) }
-            result[day] = MonthDayInformation(events: daily.count, colors: Array(daily.prefix(3).map(\.event.colorHex)), tasks: count, important: special, conflict: conflict, holidays: settings.showHolidays ? HolidayEngine.holidays(on: day, calendar: settings.calendar) : [], statutory: HolidayEngine.statutoryKind(on: day, calendar: settings.calendar))
+            let special = importantDates.contains { item in settings.calendar.isDate(ImportantDateMath.nextDate(for: item.date, yearly: item.repeatsYearly, isLunar: item.isLunar, now: day, calendar: settings.calendar), inSameDayAs: day) }
+            result[day] = MonthDayInformation(events: daily.count, colors: Array(daily.prefix(3).map(\.event.colorHex)), tasks: count, important: special, conflict: conflict, holidays: settings.showHolidays ? HolidayEngine.holidays(on: day, calendar: settings.calendar) : [], solarTerm: settings.showLunar ? HolidayEngine.solarTerm(on: day, calendar: settings.calendar) : nil, statutory: HolidayEngine.statutoryKind(on: day, calendar: settings.calendar))
         }
         return result
     }
 }
 
-private struct MonthDayInformation { var events = 0; var colors: [String] = []; var tasks = 0; var important = false; var conflict = false; var holidays: [CalendarHoliday] = []; var statutory: StatutoryDayKind? = nil }
+private struct MonthDayInformation { var events = 0; var colors: [String] = []; var tasks = 0; var important = false; var conflict = false; var holidays: [CalendarHoliday] = []; var solarTerm: String? = nil; var statutory: StatutoryDayKind? = nil }
 private struct MonthGridWidthKey: PreferenceKey { static var defaultValue: CGFloat = 0; static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() } }
 
 struct AgendaEventCard: View {

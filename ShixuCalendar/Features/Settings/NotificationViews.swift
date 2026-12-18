@@ -11,7 +11,7 @@ struct NotificationSettingsView: View {
     @AppStorage("showSensitiveNotifications") private var showSensitiveContent = false
 
     private var scheduleSignature: String {
-        "\(settings.holidayNotifications)-\(settings.holidayReminderMode)-\(settings.holidayReminderHour)-\(settings.goalReminders)-\(settings.goalReminderDays)-\(settings.morningBriefing)-\(settings.morningBriefingHour)-\(settings.dailySummary)-\(settings.dailySummaryHour)-\(settings.quietHours)-\(settings.quietStart)-\(settings.quietEnd)"
+        "\(settings.holidayNotifications)-\(settings.holidayReminderMode)-\(settings.holidayReminderHour)-\(settings.goalReminders)-\(settings.goalReminderDays)-\(settings.overdueReminders)-\(settings.morningBriefing)-\(settings.morningBriefingHour)-\(settings.dailySummary)-\(settings.dailySummaryHour)-\(settings.quietHours)-\(settings.quietStart)-\(settings.quietEnd)"
     }
 
     var body: some View {
@@ -33,7 +33,7 @@ struct NotificationSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .task { await notifications.refreshAuthorization() }
         .onChange(of: scheduleSignature) { _, _ in
-            let needsPermission = settings.holidayNotifications || settings.goalReminders || settings.morningBriefing || settings.dailySummary
+            let needsPermission = settings.holidayNotifications || settings.goalReminders || settings.overdueReminders || settings.morningBriefing || settings.dailySummary
             Task { await notifications.reschedule(context: context, requestPermissionIfNeeded: needsPermission) }
         }
         .onChange(of: showSensitiveContent) { _, _ in
@@ -94,6 +94,7 @@ struct NotificationSettingsView: View {
 
     private var summarySection: some View {
         Section("计划摘要") {
+            Toggle("逾期待办汇总提醒（上午 10:00）", isOn: $settings.overdueReminders)
             Toggle("每日早报（查看今日安排）", isOn: $settings.morningBriefing)
             if settings.morningBriefing {
                 Picker("早报时间", selection: $settings.morningBriefingHour) {

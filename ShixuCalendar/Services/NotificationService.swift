@@ -34,7 +34,7 @@ struct HolidayReminderSchedule: Equatable {
     private var queuedContext: ModelContext?
     private var queuedPermissionRequest = false
     private var pendingOpenInfo: [AnyHashable: Any]?
-    private static let managedPrefixes = ["event.", "task.", "habit.", "date.", "summary.", "briefing.", "holiday.", "goal.", "milestone."]
+    private static let managedPrefixes = ["event.", "task.", "habit.", "date.", "summary.", "briefing.", "holiday.", "goal.", "milestone.", "overdue."]
 
     func takePendingOpenInfo() -> [AnyHashable: Any]? { defer { pendingOpenInfo = nil }; return pendingOpenInfo }
     private var showSensitiveContent: Bool { UserDefaults.standard.bool(forKey: "showSensitiveNotifications") }
@@ -323,25 +323,47 @@ struct HolidayReminderSchedule: Equatable {
             }
         }
 
-        // 7. Morning Briefing & Evening Daily Summary
+        // 7. Overdue Tasks Summary
+        if settings.overdueReminders {
+            let overdueCount = tasks.filter { $0.parentID == nil && ($0.dueAt.map { $0 < now } ?? false) }.count
+            if overdueCount > 0, let next = Self.nextDailySummary(after: now, calendar: cal, hour: 10, minute: 0) {
+                let content = UNMutableNotificationContent()
+                content.title = "逾期待办提醒"
+                content.body = "你有 \(overdueCount) 项待办已逾期，记得及时处理。"
+                content.sound = Self.isQuiet(next) ? nil : .default
+                content.userInfo = ["entity": "overdue"]
+                pending.append((next, UNNotificationRequest(identifier: "overdue.tasks", content: content, trigger: Self.trigger(for: next, calendar: cal))))
+            }
+        }
+
+        // 8. Morning Briefing & Evening Daily Summary (with live counts & holidays)
         if settings.morningBriefing, let next = Self.nextDailySummary(after: now, calendar: cal, hour: settings.morningBriefingHour, minute: 0) {
+            let targetDay = cal.startOfDay(for: next)
+            let dayEnd = cal.date(byAdding: .day, value: 1, to: targetDay) ?? targetDay.addingTimeInterval(86400)
+            let dayEvents = CalendarEngine.occurrences(events: events, from: targetDay, to: dayEnd, calendar: cal).count
+            let dayTasks = tasks.filter { $0.parentID == nil && $0.dueAt.map { cal.isDate($0, inSameDayAs: targetDay) } == true }.count
+            let dayHolidays = HolidayEngine.holidays(on: targetDay, calendar: cal)
             let content = UNMutableNotificationContent()
             content.title = "今日安排"
-            content.body = "早上好，打开时序 Calendar 查看今天的日程、待办与节日。"
+            content.body = Self.briefingBody(eventCount: dayEvents, taskCount: dayTasks, holidays: dayHolidays, isMorning: true)
             content.sound = Self.isQuiet(next) ? nil : .default
             content.userInfo = ["entity": "morningBriefing"]
-            var c = cal.dateComponents([.hour, .minute], from: next); c.timeZone = cal.timeZone
-            pending.append((next, UNNotificationRequest(identifier: "briefing.morning", content: content, trigger: UNCalendarNotificationTrigger(dateMatching: c, repeats: true))))
+            pending.append((next, UNNotificationRequest(identifier: "briefing.morning", content: content, trigger: Self.trigger(for: next, calendar: cal))))
         }
 
         if settings.dailySummary, let next = Self.nextDailySummary(after: now, calendar: cal, hour: settings.dailySummaryHour, minute: 0) {
+            let summaryDay = cal.startOfDay(for: next)
+            let tomorrow = cal.date(byAdding: .day, value: 1, to: summaryDay) ?? summaryDay.addingTimeInterval(86400)
+            let tomorrowEnd = cal.date(byAdding: .day, value: 1, to: tomorrow) ?? tomorrow.addingTimeInterval(86400)
+            let tomorrowEvents = CalendarEngine.occurrences(events: events, from: tomorrow, to: tomorrowEnd, calendar: cal).count
+            let tomorrowTasks = tasks.filter { $0.parentID == nil && $0.dueAt.map { cal.isDate($0, inSameDayAs: tomorrow) } == true }.count
+            let tomorrowHolidays = HolidayEngine.holidays(on: tomorrow, calendar: cal)
             let content = UNMutableNotificationContent()
             content.title = "明日安排"
-            content.body = "打开时序 Calendar，看看明天的计划。"
+            content.body = Self.briefingBody(eventCount: tomorrowEvents, taskCount: tomorrowTasks, holidays: tomorrowHolidays, isMorning: false)
             content.sound = Self.isQuiet(next) ? nil : .default
             content.userInfo = ["entity": "summary"]
-            var c = cal.dateComponents([.hour, .minute], from: next); c.timeZone = cal.timeZone
-            pending.append((next, UNNotificationRequest(identifier: "summary.daily", content: content, trigger: UNCalendarNotificationTrigger(dateMatching: c, repeats: true))))
+            pending.append((next, UNNotificationRequest(identifier: "summary.daily", content: content, trigger: Self.trigger(for: next, calendar: cal))))
         }
 
         // Keep the nearest 64 requests, below iOS's pending local notification limit.
@@ -510,8 +532,21 @@ struct HolidayReminderSchedule: Equatable {
         return settings.quietStart < settings.quietEnd ? (hour >= settings.quietStart && hour < settings.quietEnd) : (hour >= settings.quietStart || hour < settings.quietEnd)
     }
 
+    static func briefingBody(eventCount: Int, taskCount: Int, holidays: [CalendarHoliday], isMorning: Bool) -> String {
+        let prefix = isMorning ? "今天" : "明天"
+        var parts: [String] = []
+        if eventCount > 0 { parts.append("\(eventCount) 项日程") }
+        if taskCount > 0 { parts.append("\(taskCount) 项待办") }
+        let scheduleText = parts.isEmpty ? "\(prefix)暂无日程和待办" : "\(prefix)有 " + parts.joined(separator: "、")
+        if !holidays.isEmpty {
+            let names = holidays.map(\.name).joined(separator: "、")
+            return "\(scheduleText)，\(prefix)是\(names)。"
+        }
+        return parts.isEmpty ? "\(scheduleText)，轻松安排时间吧。" : "\(scheduleText)，打开时序 Calendar 查看详情。"
+    }
+
     static func nextImportantDate(_ date: ImportantDate, after now: Date, calendar: Calendar) -> Date {
-        ImportantDateMath.nextDate(for: date.date, yearly: date.repeatsYearly, now: now, calendar: calendar)
+        ImportantDateMath.nextDate(for: date.date, yearly: date.repeatsYearly, isLunar: date.isLunar, now: now, calendar: calendar)
     }
 
     private static func nextHabitReminder(_ habit: Habit, after now: Date, calendar: Calendar) -> Date? {

@@ -47,22 +47,31 @@ private struct SavedPlace: Codable, Identifiable {
         }
     }
     func resetEstimate() { destination = nil; directions?.cancel(); directions = nil; travelMinutes = nil; isLoading = false }
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        guard destination != nil else { return }
-        if manager.authorizationStatus == .authorizedAlways || manager.authorizationStatus == .authorizedWhenInUse { isLoading = true; manager.requestLocation() }
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let status = manager.authorizationStatus
+        Task { @MainActor in
+            guard destination != nil else { return }
+            if status == .authorizedAlways || status == .authorizedWhenInUse { isLoading = true; locationManager.requestLocation() }
+        }
     }
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
-        guard let location = locations.last, let destination else { isLoading = false; return }
-        directions?.cancel()
-        let request = MKDirections.Request(); request.source = MKMapItem(placemark: MKPlacemark(coordinate: location.coordinate)); request.destination = destination; request.transportType = transport; request.requestsAlternateRoutes = false
-        let operation = MKDirections(request: request); directions = operation
-        Task {
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let location = locations.last else {
+            Task { @MainActor in isLoading = false }
+            return
+        }
+        Task { @MainActor in
+            guard let destination else { isLoading = false; return }
+            directions?.cancel()
+            let request = MKDirections.Request(); request.source = MKMapItem(placemark: MKPlacemark(coordinate: location.coordinate)); request.destination = destination; request.transportType = transport; request.requestsAlternateRoutes = false
+            let operation = MKDirections(request: request); directions = operation
             do { let response = try await operation.calculateETA(); guard directions === operation else { return }; travelMinutes = max(1, Int(ceil(response.expectedTravelTime / 60))); errorMessage = nil }
             catch { guard directions === operation else { return }; errorMessage = "该路线暂时无法估算，可手动设置提前提醒。" }
             if directions === operation { isLoading = false }
         }
     }
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) { isLoading = false; errorMessage = "无法确定当前位置，请检查定位服务。" }
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        Task { @MainActor in isLoading = false; errorMessage = "无法确定当前位置，请检查定位服务。" }
+    }
 }
 
 struct LocationPickerView: View {

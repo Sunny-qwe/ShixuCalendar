@@ -107,6 +107,50 @@ enum HolidayEngine {
         return result
     }
 
+    private static let solarTermNames = [
+        "小寒", "大寒", "立春", "雨水", "惊蛰", "春分",
+        "清明", "谷雨", "立夏", "小满", "芒种", "夏至",
+        "小暑", "大暑", "立秋", "处暑", "白露", "秋分",
+        "寒露", "霜降", "立冬", "小雪", "大雪", "冬至"
+    ]
+    private static let solarTermMinutes: [Double] = [
+        0, 21208, 42467, 63836, 85337, 107014,
+        128867, 150921, 173149, 195551, 218072, 240693,
+        263343, 285989, 308563, 331033, 353350, 375494,
+        397447, 419210, 440795, 462224, 483532, 504758
+    ]
+
+    static func solarTerm(on date: Date, calendar: Calendar = .current) -> String? {
+        var civil = Calendar(identifier: .gregorian)
+        civil.timeZone = calendar.timeZone
+        let year = civil.component(.year, from: date)
+        let month = civil.component(.month, from: date)
+        let day = civil.component(.day, from: date)
+        guard (1901...2099).contains(year) else { return nil }
+        let key = String(format: "%04d-%02d-%02d", year, month, day)
+        if let dated = catalog?.dates[key] {
+            if dated.contains("清明节") { return "清明" }
+            if dated.contains("冬至") { return "冬至" }
+        }
+        // Check the two solar terms belonging to this Gregorian month.
+        let base = Date(timeIntervalSince1970: -2_208_549_300) // 1900-01-06 02:05:00 UTC
+        for index in [(month - 1) * 2, (month - 1) * 2 + 1] {
+            let termName = solarTermNames[index]
+            if (termName == "清明" || termName == "冬至"),
+               let start = catalog?.startYear, let end = catalog?.endYear, (start...end).contains(year) {
+                continue
+            }
+            let seconds = 31_556_925.9747 * Double(year - 1900) + solarTermMinutes[index] * 60.0
+            let moment = base.addingTimeInterval(seconds)
+            if civil.component(.year, from: moment) == year &&
+               civil.component(.month, from: moment) == month &&
+               civil.component(.day, from: moment) == day {
+                return termName
+            }
+        }
+        return nil
+    }
+
     static func weekdayDate(year: Int, month: Int, weekday: Int, ordinal: Int, calendar: Calendar) -> Date? {
         guard let first = calendar.date(from: DateComponents(year: year, month: month, day: 1)),
               let range = calendar.range(of: .day, in: .month, for: first) else { return nil }

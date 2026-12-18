@@ -168,5 +168,27 @@ import UserNotifications
         defaults.set(false, forKey: "holidayNotifications")
         AppSettings.registerNotificationDefaults(in: defaults)
         XCTAssertFalse(defaults.bool(forKey: "holidayNotifications"))
+        XCTAssertTrue(defaults.bool(forKey: "showSensitiveNotifications"))
+        XCTAssertTrue(defaults.bool(forKey: "overdueReminders"))
+    }
+
+    func testLunarImportantDateComputesNextLunarOccurrence() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Shanghai"))
+        // 2025-01-29 is Lunar 正月初一 (Spring Festival 2025).
+        let base = try XCTUnwrap(calendar.date(from: DateComponents(year: 2025, month: 1, day: 29, hour: 12)))
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 1, day: 1, hour: 12)))
+        let next = ImportantDateMath.nextDate(for: base, yearly: true, isLunar: true, now: now, calendar: calendar)
+        // Next 正月初一 after 2026-01-01 is 2026-02-17.
+        XCTAssertEqual(calendar.dateComponents([.year, .month, .day], from: next), DateComponents(year: 2026, month: 2, day: 17))
+    }
+
+    func testDynamicBriefingBodyIncludesCountsAndHolidays() {
+        let withHoliday = NotificationService.briefingBody(eventCount: 2, taskCount: 3, holidays: [CalendarHoliday(name: "冬至")], isMorning: true)
+        XCTAssertTrue(withHoliday.contains("2 项日程"))
+        XCTAssertTrue(withHoliday.contains("3 项待办"))
+        XCTAssertTrue(withHoliday.contains("冬至"))
+        let empty = NotificationService.briefingBody(eventCount: 0, taskCount: 0, holidays: [], isMorning: false)
+        XCTAssertTrue(empty.contains("明天暂无日程和待办"))
     }
 }

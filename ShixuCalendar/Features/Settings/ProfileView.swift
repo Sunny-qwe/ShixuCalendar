@@ -18,7 +18,7 @@ struct ProfileView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 18) {
+            VStack(spacing: 14) {
                 PageHeader(title: "设置") { Button { nav.presentation = .notifications } label: { Image(systemName: "bell").font(.system(size: 20)).foregroundStyle(.primary) }.accessibilityLabel("通知中心") }
                 Button { showingProfileActions = true } label: {
                     HStack(spacing: 13) {
@@ -33,6 +33,7 @@ struct ProfileView: View {
                     profileStat("\(completedCount)", caption: "完成待办", symbol: "checkmark.circle") { nav.tab = .tasks }
                     profileStat("\(focusMinutes)", caption: "专注分钟", symbol: "timer") { nav.profileDestination = .focus }
                 }.appCard().padding(.horizontal, 20)
+                efficiencyToolsGrid.padding(.horizontal, 20)
                 VStack(spacing: 0) {
                     SettingsLink(symbol: "person.crop.square", title: "账号与同步") { DataManagementView() }
                     SettingsLink(symbol: "paintpalette", title: "主题外观", detail: settings.appearance == "system" ? "跟随系统" : settings.appearance == "dark" ? "深色模式" : "浅色模式") { ThemeSettingsView() }
@@ -42,21 +43,13 @@ struct ProfileView: View {
                     SettingsLink(symbol: "lock.shield", title: "隐私与安全", showsDivider: false) { PrivacySettingsView() }
                 }.appCard(padding: 0).padding(.horizontal, 20)
                 VStack(spacing: 0) {
-                    SettingsLink(symbol: "sparkles", title: "智能计划", detail: "本机分析") { OfflinePlanningView() }
-                    SettingsLink(symbol: "timer", title: "专注计时") { FocusHubView() }
-                    SettingsLink(symbol: "leaf", title: "习惯打卡") { HabitsView() }
-                    SettingsLink(symbol: "flag", title: "目标与项目") { GoalsView() }
-                    SettingsLink(symbol: "chart.bar.xaxis", title: "时间统计") { StatisticsView() }
-                    SettingsLink(symbol: "gift", title: "生日与倒计时", showsDivider: false) { ImportantDatesView() }
-                }.appCard(padding: 0).padding(.horizontal, 20)
-                VStack(spacing: 0) {
                     SettingsLink(symbol: "slider.horizontal.3", title: "日历偏好") { CalendarPreferencesView() }
                     SettingsLink(symbol: "calendar.badge.plus", title: "节假日与日历订阅") { CalendarSubscriptionsView() }
                     SettingsLink(symbol: "person.crop.circle.badge.plus", title: "导入联系人生日") { ContactBirthdayImportView() }
                     SettingsLink(symbol: "square.grid.2x2", title: "桌面小组件") { WidgetHelpView() }
                     SettingsLink(symbol: "externaldrive", title: "备份与数据") { DataManagementView() }
                     SettingsLink(symbol: "trash", title: "最近删除") { RecentlyDeletedView() }
-                    SettingsLink(symbol: "info.circle", title: "关于时序", detail: "1.0", showsDivider: false) { AboutView() }
+                    SettingsLink(symbol: "info.circle", title: "关于时序", detail: "1.1", showsDivider: false) { AboutView() }
                 }.appCard(padding: 0).padding(.horizontal, 20)
                 Text("记录每一个重要时刻，让生活更有条理。").font(.system(size: 11)).foregroundStyle(Palette.muted).padding(.vertical, 10)
             }.padding(.bottom, 20)
@@ -80,6 +73,40 @@ struct ProfileView: View {
                 }
             }
             .navigationDestination(isPresented: Binding(get: { nav.profileDestination != nil }, set: { if !$0 { nav.profileDestination = nil } })) { profileDestination.toolbar(.visible, for: .navigationBar) }
+    }
+
+    private var efficiencyToolsGrid: some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 10), count: 3)
+        return LazyVGrid(columns: columns, spacing: 10) {
+            toolTile(symbol: "sparkles", title: "智能计划", color: Palette.purple) { OfflinePlanningView() }
+            toolTile(symbol: "timer", title: "专注计时", color: Palette.blue) { FocusHubView() }
+            toolTile(symbol: "leaf", title: "习惯打卡", color: Palette.green) { HabitsView() }
+            toolTile(symbol: "flag", title: "目标项目", color: Palette.orange) { GoalsView() }
+            toolTile(symbol: "chart.bar.xaxis", title: "时间统计", color: Palette.blue) { StatisticsView() }
+            toolTile(symbol: "gift", title: "生日倒计时", color: Palette.pink) { ImportantDatesView() }
+        }
+    }
+
+    private func toolTile<Destination: View>(symbol: String, title: String, color: Color, @ViewBuilder destination: () -> Destination) -> some View {
+        NavigationLink { destination().navigationBarHidden(false) } label: {
+            VStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(color)
+                    .frame(width: 34, height: 34)
+                    .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                Text(title)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(.primary)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .appCard(padding: 0)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("settings.tool.\(symbol)")
     }
 
     private func profileStat(_ value: String, caption: String, symbol: String, action: @escaping () -> Void) -> some View {
