@@ -130,7 +130,7 @@ import UserNotifications
         XCTAssertTrue(both.contains { $0.names == ["圣诞节"] && $0.daysBefore == 1 && $0.title == "明天是圣诞节" })
         XCTAssertTrue(both.contains { $0.names == ["圣诞节"] && $0.daysBefore == 0 && $0.title == "今天是圣诞节" })
         let dayOfOnly = NotificationService.upcomingHolidaySchedules(from: now, daysAhead: 3, mode: 0, hour: 9, calendar: calendar)
-        XCTAssertEqual(dayOfOnly.map(\.names), [["平安夜"], ["圣诞节"]])
+        XCTAssertEqual(dayOfOnly.map(\.names), [["平安夜"], ["圣诞节"], ["节礼日"]])
         XCTAssertTrue(dayOfOnly.allSatisfy { $0.daysBefore == 0 })
     }
 
