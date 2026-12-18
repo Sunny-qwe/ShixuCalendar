@@ -300,7 +300,7 @@ struct TaskEditorView: View {
         }
         do {
             if completing { try DataStore.toggleTask(item, context: context) } else { item.status = status; item.completedAt = status == "completed" ? item.completedAt ?? Date() : nil; try context.save() }
-            committed = true; AttachmentStore.removeIfUnreferenced(originalAttachments + importedAttachments, context: context); WidgetBridge.update(context: context); Task { await NotificationService.shared.reschedule(context: context) }; dismiss()
+            committed = true; AttachmentStore.removeIfUnreferenced(originalAttachments + importedAttachments, context: context); WidgetBridge.update(context: context); Task { await NotificationService.shared.reschedule(context: context, requestPermissionIfNeeded: hasDue && reminder >= 0) }; dismiss()
         } catch { context.rollback(); self.error = "保存失败：\(error.localizedDescription)" }
     }
 }

@@ -26,7 +26,7 @@ final class HolidayEngineTests: XCTestCase {
         XCTAssertEqual(catalog.endYear, 2035)
         for year in catalog.startYear...catalog.endYear {
             let records = catalog.dates.filter { $0.key.hasPrefix("\(year)-") }.flatMap { $0.value }
-            XCTAssertEqual(records.sorted(), ["复活节", "清明节", "耶稣受难日", "复活节星期一"].sorted(), "Missing dates for \(year)")
+            XCTAssertEqual(records.sorted(), ["冬至", "复活节", "清明节", "耶稣受难日", "复活节星期一"].sorted(), "Missing dates for \(year)")
         }
         for (key, names) in catalog.dates {
             let parts = key.split(separator: "-").map { Int($0)! }
@@ -123,6 +123,10 @@ final class HolidayEngineTests: XCTestCase {
         XCTAssertTrue(holidays(2026, 11, 27).contains { $0.name == "黑色星期五" })
         XCTAssertTrue(holidays(2026, 4, 3).contains { $0.name == "耶稣受难日" })
         XCTAssertTrue(holidays(2026, 4, 6).contains { $0.name == "复活节星期一" })
+        XCTAssertTrue(holidays(2026, 12, 22).contains { $0.name == "冬至" })
+        XCTAssertTrue(holidays(2026, 5, 20).contains { $0.name == "520表白日" })
+        XCTAssertTrue(holidays(2026, 8, 8).contains { $0.name == "全民健身日" })
+        XCTAssertTrue(holidays(2026, 11, 8).contains { $0.name == "中国记者节" })
     }
 
     func testChristmasAppearsOnceWithoutCountryVariants() {
@@ -160,8 +164,8 @@ final class HolidayEngineTests: XCTestCase {
                 count += records.count
                 current = civil.date(byAdding: .day, value: 1, to: current)!
             }
-            XCTAssertGreaterThanOrEqual(count, 55, "Missing common festivals in \(year)")
-            XCTAssertLessThanOrEqual(count, 70, "Holiday list became too broad in \(year)")
+            XCTAssertGreaterThanOrEqual(count, 65, "Missing common festivals in \(year)")
+            XCTAssertLessThanOrEqual(count, 80, "Holiday list became too broad in \(year)")
         }
     }
 

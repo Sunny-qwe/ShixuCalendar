@@ -1,16 +1,19 @@
 name: iOS self-signing Release
 on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
   workflow_dispatch:
     inputs:
       tag:
         description: 'Release tag, e.g. v1.0.0 or v1.0.1-beta.1'
         required: true
-        default: v1.0.3
+        default: v1.0.9
         type: string
 permissions:
   contents: read
 concurrency:
-  group: ios-release-${{ inputs.tag }}
+  group: ios-release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 jobs:
   build:
@@ -24,7 +27,7 @@ jobs:
         run: bash scripts/verify_on_macos.sh --sideload
       - name: Archive arm64 Release and validate IPA
         env:
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: bash scripts/build_ipa.sh
       - name: Save release files
         uses: actions/upload-artifact@v4
@@ -63,5 +66,5 @@ jobs:
       - name: Publish verified files to GitHub Release
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
         run: python3 scripts/publish_release.py

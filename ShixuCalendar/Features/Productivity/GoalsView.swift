@@ -74,7 +74,7 @@ struct GoalDetailView: View {
                     }
                     TextField("添加一个小里程碑", text: $newStep)
                     DatePicker("计划完成", selection: $stepDate, displayedComponents: .date).font(.subheadline)
-                    Button("添加里程碑", systemImage: "plus") { let title = newStep.trimmingCharacters(in: .whitespacesAndNewlines); guard !title.isEmpty else { return }; context.insert(Milestone(goalID: goal.id, title: title, dueAt: stepDate)); newStep = ""; save() }.font(.subheadline)
+                    Button("添加里程碑", systemImage: "plus") { let title = newStep.trimmingCharacters(in: .whitespacesAndNewlines); guard !title.isEmpty else { return }; context.insert(Milestone(goalID: goal.id, title: title, dueAt: stepDate)); newStep = ""; save(requestPermission: settings.goalReminders) }.font(.subheadline)
                 }.appCard()
                 VStack(alignment: .leading, spacing: 14) {
                     SectionLabel(title: "行动清单", detail: "\(linked.filter(\.isCompleted).count)/\(linked.count)")
@@ -101,7 +101,7 @@ struct GoalDetailView: View {
         return VStack(alignment: .leading, spacing: 12) { SectionLabel(title: "项目日历"); if related.isEmpty { Text("在待办中将项目任务转换为日程后，会显示在这里。").font(.caption).foregroundStyle(Palette.muted) }; ForEach(related) { event in HStack { Text(event.startAt.formatted(.dateTime.month().day().hour().minute())).font(.caption).foregroundStyle(Palette.muted); Text(event.title).font(.subheadline); Spacer() } } }.appCard()
     }
     private func recalculate() { let total = steps.count + linked.count; goal.progress = total == 0 ? goal.progress : Double(steps.filter(\.isCompleted).count + linked.filter(\.isCompleted).count) / Double(total); if goal.progress >= 1 { goal.status = "completed" } else if goal.status == "completed" { goal.status = "active" }; save() }
-    private func save() { do { try DataStore.save(context: context); error = nil; Task { await NotificationService.shared.reschedule(context: context) } } catch { self.error = error.localizedDescription } }
+    private func save(requestPermission: Bool = false) { do { try DataStore.save(context: context); error = nil; Task { await NotificationService.shared.reschedule(context: context, requestPermissionIfNeeded: requestPermission) } } catch { self.error = error.localizedDescription } }
     private func deleteGoal() {
         let paths = goal.attachmentPaths
         for step in steps { context.delete(step) }
@@ -142,5 +142,5 @@ private struct GoalEditorView: View {
         switch value { case "year": component = .year; case "quarter": component = .quarter; case "month": component = .month; default: return }
         if let interval = settings.calendar.dateInterval(of: component, for: Date()) { start = interval.start; due = interval.end.addingTimeInterval(-1) }
     }
-    private func save() { guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { error = "请填写目标名称"; return }; guard due >= start else { error = "截止日期需要晚于开始日期"; return }; let item = goal ?? Goal(title: title, dueAt: due, colorHex: color); if goal == nil { context.insert(item) }; item.title = title; item.notes = notes; item.attachmentPaths = attachments; item.startAt = start; item.dueAt = due; item.isProject = project; item.owner = owner; item.colorHex = color; do { try DataStore.save(context: context); committed = true; AttachmentStore.removeIfUnreferenced(originalAttachments + importedAttachments, context: context); dismiss() } catch { self.error = error.localizedDescription } }
+    private func save() { guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { error = "请填写目标名称"; return }; guard due >= start else { error = "截止日期需要晚于开始日期"; return }; let item = goal ?? Goal(title: title, dueAt: due, colorHex: color); if goal == nil { context.insert(item) }; item.title = title; item.notes = notes; item.attachmentPaths = attachments; item.startAt = start; item.dueAt = due; item.isProject = project; item.owner = owner; item.colorHex = color; do { try DataStore.save(context: context); committed = true; AttachmentStore.removeIfUnreferenced(originalAttachments + importedAttachments, context: context); Task { await NotificationService.shared.reschedule(context: context, requestPermissionIfNeeded: settings.goalReminders) }; dismiss() } catch { self.error = error.localizedDescription } }
 }

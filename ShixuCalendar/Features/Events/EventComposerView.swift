@@ -267,7 +267,7 @@ struct EventComposerView: View {
             try DataStore.save(context: context)
             AttachmentStore.removeIfUnreferenced(originalPaths + importedPaths, context: context)
             WidgetBridge.update(context: context)
-            Task { await NotificationService.shared.reschedule(context: context) }
+            Task { await NotificationService.shared.reschedule(context: context, requestPermissionIfNeeded: !draft.reminders.isEmpty) }
             hasSaved = true
             dismiss()
         } catch { context.rollback(); self.error = "保存失败：\(error.localizedDescription)" }

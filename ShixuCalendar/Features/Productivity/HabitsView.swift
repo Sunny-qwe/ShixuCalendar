@@ -221,6 +221,6 @@ private struct HabitEditorView: View {
     private func save() {
         guard !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { error = "请填写习惯名称"; return }; guard (frequency == "weekly" ? (1...1_000_000).contains(weeklyTarget) : (target.isFinite && target > 0)) else { error = "目标必须大于 0，周目标不能超过 1000000"; return }; guard !weekdays.isEmpty || (frequency == "weekly" && !reminder) else { error = "请至少选择一个坚持日或提醒日"; return }
         let item = habit ?? Habit(title: title); if habit == nil { context.insert(item) }; item.title = title; item.symbol = symbol; item.colorHex = color; item.targetValue = target; item.frequency = frequency; item.weeklyTarget = weeklyTarget; item.unit = unit.isEmpty ? "次" : unit; item.weekdays = weekdays.sorted(); item.reminderEnabled = reminder; item.reminderHour = settings.calendar.component(.hour, from: time); item.reminderMinute = settings.calendar.component(.minute, from: time)
-        do { try DataStore.save(context: context); Task { await NotificationService.shared.reschedule(context: context) }; dismiss() } catch { self.error = error.localizedDescription }
+        do { try DataStore.save(context: context); Task { await NotificationService.shared.reschedule(context: context, requestPermissionIfNeeded: reminder) }; dismiss() } catch { self.error = error.localizedDescription }
     }
 }

@@ -26,6 +26,14 @@ import Combine
         else { UserDefaults.standard.removeObject(forKey: "profileAvatarData") }
     } }
     @Published var dailySummary: Bool { didSet { UserDefaults.standard.set(dailySummary, forKey: "dailySummary") } }
+    @Published var dailySummaryHour: Int { didSet { UserDefaults.standard.set(dailySummaryHour, forKey: "dailySummaryHour") } }
+    @Published var morningBriefing: Bool { didSet { UserDefaults.standard.set(morningBriefing, forKey: "morningBriefing") } }
+    @Published var morningBriefingHour: Int { didSet { UserDefaults.standard.set(morningBriefingHour, forKey: "morningBriefingHour") } }
+    @Published var holidayNotifications: Bool { didSet { UserDefaults.standard.set(holidayNotifications, forKey: "holidayNotifications") } }
+    @Published var holidayReminderMode: Int { didSet { UserDefaults.standard.set(holidayReminderMode, forKey: "holidayReminderMode") } }
+    @Published var holidayReminderHour: Int { didSet { UserDefaults.standard.set(holidayReminderHour, forKey: "holidayReminderHour") } }
+    @Published var goalReminders: Bool { didSet { UserDefaults.standard.set(goalReminders, forKey: "goalReminders") } }
+    @Published var goalReminderDays: Int { didSet { UserDefaults.standard.set(goalReminderDays, forKey: "goalReminderDays") } }
     @Published var quietHours: Bool { didSet { UserDefaults.standard.set(quietHours, forKey: "quietHours") } }
     @Published var quietStart: Int { didSet { UserDefaults.standard.set(quietStart, forKey: "quietStart") } }
     @Published var quietEnd: Int { didSet { UserDefaults.standard.set(quietEnd, forKey: "quietEnd") } }
@@ -41,6 +49,7 @@ import Combine
     private init() {
         let d = UserDefaults.standard
         Self.registerCalendarDisplayDefaults(in: d)
+        Self.registerNotificationDefaults(in: d)
         appearance = d.string(forKey: "appearance") ?? "system"
         accentHex = d.string(forKey: "accentHex") ?? "3978FF"
         wallpaper = d.integer(forKey: "wallpaper")
@@ -61,6 +70,14 @@ import Combine
         displayName = d.string(forKey: "displayName") ?? "阳光下的猫"
         avatarData = d.data(forKey: "profileAvatarData")
         dailySummary = d.bool(forKey: "dailySummary")
+        dailySummaryHour = d.object(forKey: "dailySummaryHour") as? Int ?? 21
+        morningBriefing = d.bool(forKey: "morningBriefing")
+        morningBriefingHour = d.object(forKey: "morningBriefingHour") as? Int ?? 8
+        holidayNotifications = d.bool(forKey: "holidayNotifications")
+        holidayReminderMode = d.object(forKey: "holidayReminderMode") as? Int ?? 2
+        holidayReminderHour = d.object(forKey: "holidayReminderHour") as? Int ?? 9
+        goalReminders = d.bool(forKey: "goalReminders")
+        goalReminderDays = d.object(forKey: "goalReminderDays") as? Int ?? 1
         quietHours = d.bool(forKey: "quietHours")
         quietStart = d.object(forKey: "quietStart") as? Int ?? 22
         quietEnd = d.object(forKey: "quietEnd") as? Int ?? 8
@@ -70,5 +87,17 @@ import Combine
         // Registration also repairs existing installations where the old bool
         // lookup returned false for a missing key. Explicit user choices survive.
         defaults.register(defaults: ["showLunar": true, "showHolidays": true])
+    }
+
+    static func registerNotificationDefaults(in defaults: UserDefaults) {
+        defaults.register(defaults: [
+            "holidayNotifications": true,
+            "holidayReminderMode": 2,
+            "holidayReminderHour": 9,
+            "goalReminders": true,
+            "goalReminderDays": 1,
+            "dailySummaryHour": 21,
+            "morningBriefingHour": 8
+        ])
     }
 }

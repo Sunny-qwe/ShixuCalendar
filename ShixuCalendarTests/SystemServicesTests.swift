@@ -119,4 +119,54 @@ import UserNotifications
         habit.pausedIntervals = [nextMonday, nextMonday.addingTimeInterval(86400)]
         XCTAssertFalse(NotificationService.shouldRemindHabit(habit, on: nextMonday.addingTimeInterval(2 * 86400), entries: entries, now: monday, calendar: calendar))
     }
+
+    func testUpcomingHolidaySchedulesIncludeDayBeforeAndDayOf() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Shanghai"))
+        let now = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 8, minute: 0)))
+        let both = NotificationService.upcomingHolidaySchedules(from: now, daysAhead: 3, mode: 2, hour: 9, calendar: calendar)
+        XCTAssertTrue(both.contains { $0.names == ["平安夜"] && $0.daysBefore == 1 && $0.title == "明天是平安夜" })
+        XCTAssertTrue(both.contains { $0.names == ["平安夜"] && $0.daysBefore == 0 && $0.title == "今天是平安夜" })
+        XCTAssertTrue(both.contains { $0.names == ["圣诞节"] && $0.daysBefore == 1 && $0.title == "明天是圣诞节" })
+        XCTAssertTrue(both.contains { $0.names == ["圣诞节"] && $0.daysBefore == 0 && $0.title == "今天是圣诞节" })
+        let dayOfOnly = NotificationService.upcomingHolidaySchedules(from: now, daysAhead: 3, mode: 0, hour: 9, calendar: calendar)
+        XCTAssertEqual(dayOfOnly.map(\.names), [["平安夜"], ["圣诞节"]])
+        XCTAssertTrue(dayOfOnly.allSatisfy { $0.daysBefore == 0 })
+    }
+
+    func testAllDayEventTriggerUsesMorningAnchorInsteadOfMidnight() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Shanghai"))
+        let start = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 25, hour: 0, minute: 0)))
+        let atStart = NotificationService.eventTriggerDate(start: start, isAllDay: true, offsetMinutes: 0, calendar: calendar)
+        XCTAssertEqual(calendar.dateComponents([.year, .month, .day, .hour, .minute], from: atStart), DateComponents(year: 2026, month: 12, day: 25, hour: 9, minute: 0))
+        let fifteenBefore = NotificationService.eventTriggerDate(start: start, isAllDay: true, offsetMinutes: 15, calendar: calendar)
+        XCTAssertEqual(calendar.dateComponents([.year, .month, .day, .hour, .minute], from: fifteenBefore), DateComponents(year: 2026, month: 12, day: 25, hour: 8, minute: 45))
+        let oneDayBefore = NotificationService.eventTriggerDate(start: start, isAllDay: true, offsetMinutes: 1440, calendar: calendar)
+        XCTAssertEqual(calendar.dateComponents([.year, .month, .day, .hour, .minute], from: oneDayBefore), DateComponents(year: 2026, month: 12, day: 24, hour: 9, minute: 0))
+    }
+
+    func testGoalReminderTriggerDateRespectsLeadDays() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Asia/Shanghai"))
+        let due = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 25, hour: 18, minute: 0)))
+        let before = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 23, hour: 10, minute: 0)))
+        let trigger = try XCTUnwrap(NotificationService.goalReminderTriggerDate(dueAt: due, reminderDays: 1, now: before, calendar: calendar))
+        XCTAssertEqual(calendar.dateComponents([.year, .month, .day, .hour, .minute], from: trigger), DateComponents(year: 2026, month: 12, day: 24, hour: 9, minute: 0))
+        let after = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 12, day: 24, hour: 10, minute: 0)))
+        XCTAssertNil(NotificationService.goalReminderTriggerDate(dueAt: due, reminderDays: 1, now: after, calendar: calendar))
+    }
+
+    func testNotificationDefaultsEnableHolidaysAndGoalsWhilePreservingOptOut() {
+        let name = "SystemServicesTests." + UUID().uuidString
+        let defaults = UserDefaults(suiteName: name)!
+        defer { defaults.removePersistentDomain(forName: name) }
+        AppSettings.registerNotificationDefaults(in: defaults)
+        XCTAssertTrue(defaults.bool(forKey: "holidayNotifications"))
+        XCTAssertTrue(defaults.bool(forKey: "goalReminders"))
+        XCTAssertEqual(defaults.integer(forKey: "holidayReminderMode"), 2)
+        defaults.set(false, forKey: "holidayNotifications")
+        AppSettings.registerNotificationDefaults(in: defaults)
+        XCTAssertFalse(defaults.bool(forKey: "holidayNotifications"))
+    }
 }

@@ -294,9 +294,26 @@ struct CalendarHomeView: View {
     private func routeNotice(_ info: [AnyHashable: Any]) {
         routedNotification = true
         let entity = info["entity"] as? String
-        if entity == "focus" || entity == "habit" || entity == "importantDate" {
+        if entity == "focus" || entity == "habit" || entity == "importantDate" || entity == "goal" || entity == "milestone" {
             nav.presentation = nil; nav.tab = .profile
-            nav.profileDestination = entity == "focus" ? .focus : entity == "habit" ? .habits : .importantDates
+            if entity == "focus" { nav.profileDestination = .focus }
+            else if entity == "habit" { nav.profileDestination = .habits }
+            else if entity == "importantDate" { nav.profileDestination = .importantDates }
+            else { nav.profileDestination = .goals }
+            return
+        }
+        if entity == "holiday" {
+            nav.presentation = nil; nav.profileDestination = nil; nav.tab = .calendar
+            if let timestamp = info["date"] as? TimeInterval {
+                nav.selectedDate = settings.calendar.startOfDay(for: Date(timeIntervalSince1970: timestamp))
+            } else {
+                nav.selectedDate = settings.calendar.startOfDay(for: .now)
+            }
+            return
+        }
+        if entity == "morningBriefing" {
+            nav.presentation = nil; nav.profileDestination = nil; nav.tab = .calendar
+            nav.selectedDate = settings.calendar.startOfDay(for: .now)
             return
         }
         if entity == "summary" {
@@ -312,7 +329,7 @@ struct CalendarHomeView: View {
     }
     private func quickSaveTask() {
         guard !draftText.trimmed.isEmpty else { return }
-        do { let item = TodoItem(title: draftText.trimmed, dueAt: nav.selectedDate, priority: nav.quickTaskPriority); context.insert(item); try DataStore.save(context: context); Task { await NotificationService.shared.scheduleTask(item) }; draftText = ""; creatingTask = false; nav.alert = nil; WidgetBridge.update(context: context) } catch { nav.alert = "保存待办失败：\(error.localizedDescription)" }
+        do { let item = TodoItem(title: draftText.trimmed, dueAt: nav.selectedDate, priority: nav.quickTaskPriority); context.insert(item); try DataStore.save(context: context); Task { await NotificationService.shared.scheduleTask(item, requestPermissionIfNeeded: true) }; draftText = ""; creatingTask = false; nav.alert = nil; WidgetBridge.update(context: context) } catch { nav.alert = "保存待办失败：\(error.localizedDescription)" }
     }
     private func seed() { do { try DataStore.seedIfNeeded(context: context); seedError = nil; WidgetBridge.update(context: context) } catch { seedError = error.localizedDescription } }
     private var dateJumpSheet: some View {
